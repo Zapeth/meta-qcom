@@ -1,0 +1,84 @@
+grep -rnw . -e .\*\(\)\ .\*
+
+./src/openqti.c:45:void print_banner() {
+./src/pdc_client.c:35:int pdc_register_to_events() {
+./src/pdc_client.c:70:int pdc_request_config_list() {
+./src/pdc_client.c:187:void *register_to_pdc_service() {
+./src/proxy.c:35:void proxy_rt_reset() {
+./src/proxy.c:46:void disable_service_debugging() {
+./src/proxy.c:50:struct pkt_stats get_rmnet_stats() {
+./src/proxy.c:54:struct pkt_stats get_gps_stats() {
+./src/proxy.c:58:int get_transceiver_suspend_state() {
+./src/proxy.c:115:void *gps_proxy() {
+./src/proxy.c:386:uint8_t is_inject_needed() {
+./src/qmi.c:358:int qmi_ctl_get_svc_availability() {
+./src/qmi.c:385:int qmi_ctl_set_svc_availability_for_req() {
+./src/qmi.c:447:uint8_t is_internal_qmi_message_pending() {
+./src/qmi.c:514:int send_pending_internal_qmi_messages() {
+./src/qmi.c:751:void *init_internal_qmi_client() {
+./src/qmi.c:811:  uint8_t is_internal_qmi_client_ready() {
+./src/qmi.c:818:void *start_service_initialization_thread() {
+./src/scheduler.c:34:static int find_free_task_slot() {
+./src/scheduler.c:43:static int save_tasks_to_storage() {
+./src/scheduler.c:72:static int read_tasks_from_storage() {
+./src/scheduler.c:172:static void cleanup_tasks() {
+./src/scheduler.c:235:void *start_scheduler_thread() {
+./src/scheduler.c:291:void dump_pending_tasks() {
+./src/sms.c:77:void reset_sms_runtime() {
+./src/space_mon.c:12:int get_available_space_tmpfs_mb() {
+./src/space_mon.c:22:int get_available_space_persist_mb() {
+./src/thermal.c:39:void *thermal_monitoring_thread() {
+./src/timesync.c:35:int get_timezone() { return time_sync_data.timezone_offset; }
+./src/timesync.c:37:bool is_timezone_offset_negative() { return time_sync_data.negative_offset; }
+./src/timesync.c:39:void *time_sync() {
+./src/tracking.c:25:void reset_client_handler() {
+./src/tracking.c:35:void reset_dirty_reconnects() { client_tracking.dirty_reconnects = 0; }
+./src/tracking.c:37:uint8_t get_dirty_reconnects() { return client_tracking.dirty_reconnects; }
+./src/tracking.c:107:void update_register_time() { client_tracking.regtime = get_curr_timestamp(); }
+./src/tracking.c:109:uint8_t get_current_host_app() {
+./src/voice_client.c:34:int voice_register_to_events() {
+./src/voice_client.c:104:void *register_to_voice_service() {
+./src/wds_client.c:38:void reset_wds_runtime() {
+./src/wds_client.c:73:void notify_network_up() {
+./src/wds_client.c:81:int wds_sample_req_func() {
+./src/wds_client.c:146:int wds_stop_network() {
+./src/wds_client.c:178:int wds_enable_indications_ipv4() {
+./src/wds_client.c:212:int wds_set_rawip_mode() {
+./src/wds_client.c:239:int wds_bind_mux_data_port() {
+./src/wds_client.c:276:int wds_attempt_to_connect() {
+./src/wds_client.c:375:int wds_attempt_to_connect_ims() {
+./src/wds_client.c:474:void *init_internal_networking() {
+./src/wds_client.c:502:void *init_ims_network() {
+
+grep -rnw . -e ".*\[0\];"
+
+./inc/call.h:123:  uint8_t phone[0];
+./inc/call.h:129:  struct remote_party_data remote_party_numbers[0];
+./inc/dms.h:184:    uint8_t *fw_version[0];
+./inc/dms.h:191: //   struct dms_firmware_rel_string *dms_firmware_rel_string[0];
+./inc/dms.h:208: //   struct dms_firmware_rel_string *dms_firmware_rel_string[0];
+./inc/ipc.h:65:  gid_t group_id[0];
+./inc/ipc.h:243:  struct msm_ipc_server_info srv_info[0];
+./inc/mdm_fs.h:38:  uint8_t path[0]; // Path to file
+./inc/nas.h:266:  struct nmr_cell_data nmr_data[0];
+./inc/nas.h:281:  struct umts_monitored_cells monitored_cells[0];
+./inc/nas.h:311:  struct lte_cell_info lte_cell_info[0];
+./inc/nas.h:320:  struct lte_inter_freq_instance lte_inter_freq_instance[0];
+./inc/nas.h:329:  struct lte_gsm_neighbours lte_gsm_neighbours[0];
+./inc/nas.h:354:  struct lte_wcdma_neighbours lte_wcdma_neighbours[0];
+./inc/nas.h:379:  struct wcdma_lte_neighbour wcdma_lte_neighbour[0];
+./inc/nas.h:418:  struct nmr_cell_data nmr_cell_data[0];
+./inc/nas.h:446:  struct umts_monitored_cell_extended_info umts_monitored_cell_extended_info[0];
+./inc/nas.h:492:  uint32_t earfcn[0];
+./inc/nas.h:499:  uint8_t *operator_name[0];
+./inc/nas.h:536:      *connected_interfaces[0]; // 00 no interface (no service), 1 CDMA, 2 EVDO,
+./inc/pdc.h:100:    uint8_t config_id[0];
+./inc/qmi.h:368:  uint8_t *data[0];
+./inc/qmi.h:428:  uint8_t data[0];
+./inc/sms.h:587:  struct sms_list_all_message_data data[0];
+./inc/sms.h:618:  uint8_t data[0];
+./inc/sms.h:683:    uint8_t data[0];
+./inc/wds.h:175:  char apn[0];  // Null to get default, name
+./inc/wds.h:243:  char username[0];
+./inc/wds.h:249:  char password[0];
+
