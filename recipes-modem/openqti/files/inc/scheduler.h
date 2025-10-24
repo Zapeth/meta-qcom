@@ -27,13 +27,6 @@ enum {
 
 /* Time mode */
 enum { SCHED_MODE_TIME_AT = 0, SCHED_MODE_TIME_COUNTDOWN };
-/*
- *  Status:
- *      0 -> free
- *      1 -> Pending
- *      2 -> In progress
- *      3 -> Done
- */
 
 struct execution_time {
   time_t exec_time;
@@ -50,9 +43,9 @@ struct task_p {
   char arguments[ARG_SIZE];
 };
 
-void *start_scheduler_thread();
+void *start_scheduler_thread(void *);
 int add_task(struct task_p task);
-void dump_pending_tasks();
+void dump_pending_tasks(void);
 int remove_task(int taskID);
 int remove_all_tasks_by_type(uint8_t task_type);
 #endif

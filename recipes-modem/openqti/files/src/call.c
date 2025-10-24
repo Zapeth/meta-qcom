@@ -434,11 +434,6 @@ static void *simulated_call_tts_handler(void) {
       pcm_close(pcm0);
       return NULL;
     }
-
-    if (!pcm0) {
-      logger(MSG_ERROR, "%s: Unable to open PCM device\n", __func__);
-      return NULL;
-    }
   }
   /* Set cpu governor to performance to speed it up a bit */
   enable_cpufreq_performance_mode(true);
@@ -834,7 +829,7 @@ uint8_t handle_voice_service_call_status(uint8_t source, void *bytes,
 
   /* Caller ID is set */
   if (j > 0) {
-    if (memcmp(phone_number, our_phone, 12) == 0) {
+    if (memcmp(phone_number, our_phone, sizeof(our_phone)) == 0) {
       logger(MSG_DEBUG, "%s: Internal call\n", __func__);
       proxy_action = PACKET_BYPASS;
     } else {

@@ -61,14 +61,14 @@ int imsd_request_read_file(uint8_t *path) {
 }
 */
 /*
-int imsd_demo_read() {
+int imsd_demo_read(void) {
     char demopath[]= "/nv/item_files/modem/mmode/sms_domain_pref";
     imsd_request_read_file((uint8_t *)demopath);
   return 0;
 }
 */
 /*
-int imsd_request_config_list() {
+int imsd_request_config_list(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    sizeof(struct imsd_indication_key) + sizeof(struct
 imsd_setting_type); uint8_t *pkt = malloc(pkt_len); memset(pkt, 0, pkt_len); if
@@ -99,7 +99,7 @@ curr_offset); config_type->id = 0x11; config_type->len = sizeof(uint32_t);
   return 0;
 }*/
 
-int ims_request_sip_config() {
+int ims_request_sip_config(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   uint8_t *pkt = malloc(pkt_len);
   memset(pkt, 0, pkt_len);
@@ -114,7 +114,6 @@ int ims_request_sip_config() {
     free(pkt);
     return -EINVAL;
   }
-  size_t curr_offset = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   add_pending_message(QMI_SERVICE_IMS_SETTINGS, (uint8_t *)pkt, pkt_len);
 
   free(pkt);
@@ -122,7 +121,7 @@ int ims_request_sip_config() {
 }
 
 
-int ims_get_subscription() {
+int ims_get_subscription(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   uint8_t *pkt = malloc(pkt_len);
   logger(MSG_INFO, "%s: start\n", __func__);
@@ -138,7 +137,6 @@ int ims_get_subscription() {
     free(pkt);
     return -EINVAL;
   }
-  size_t curr_offset = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   add_pending_message(QMI_SERVICE_IMS_SETTINGS, (uint8_t *)pkt, pkt_len);
 
   free(pkt);
@@ -149,7 +147,7 @@ int ims_get_subscription() {
 int ims_process_config_response(uint8_t *buf, size_t buf_len) {
   /* TLVS here: 0x10, 0x11, 0x12 (we discard this one since it's the same as
    * 0x10 but encoded in gsm7)*/
-  uint8_t tlvs[] = {
+  const uint8_t tlvs[] = {
       IMS_GET_SETTINGS_RESPONSE,
       IMS_GET_SETTINGS_SIP_LOCAL_PORT,
       IMS_GET_SETTINGS_SIP_REGISTRATION_TIMER,
@@ -164,7 +162,7 @@ int ims_process_config_response(uint8_t *buf, size_t buf_len) {
       IMS_GET_SETTINGS_SIP_NAT_RTO_TIMER,
       IMS_GET_SETTINGS_SIP_TIMER_OPERATOR_MODE,
   };
-  for (uint8_t i = 0; i < 13; i++) {
+  for (uint8_t i = 0; i < sizeof(tlvs); i++) {
     struct qmi_generic_uint8_t_tlv *u8tlv;
     struct qmi_generic_uint16_t_tlv *u16tlv;
     struct qmi_generic_uint32_t_tlv *u32tlv;
@@ -253,13 +251,13 @@ int ims_process_config_response(uint8_t *buf, size_t buf_len) {
   return 0;
 }
 
-int ims_process_active_subscription_status(uint8_t *buf, size_t buf_len) {
-  uint8_t tlvs[] = {
-	  IMS_ACTIVE_SUBSCRIPTION_PRIMARY,
-	  IMS_ACTIVE_SUBSCRIPTION_SECONDARY,
-	  IMS_ACTIVE_SUBSCRIPTION_TERTIARY,
+static int ims_process_active_subscription_status(uint8_t *buf, size_t buf_len) {
+  const uint8_t tlvs[] = {
+    IMS_ACTIVE_SUBSCRIPTION_PRIMARY,
+    IMS_ACTIVE_SUBSCRIPTION_SECONDARY,
+    IMS_ACTIVE_SUBSCRIPTION_TERTIARY,
   };
-  for (uint8_t i = 0; i < 13; i++) {
+  for (uint8_t i = 0; i < sizeof(tlvs); i++) {
     struct subscription_status_indication *subscription;
     int offset = get_tlv_offset_by_id(buf, buf_len, tlvs[i]);
     if (offset > 0) {
@@ -319,9 +317,10 @@ int handle_incoming_ims_message(uint8_t *buf, size_t buf_len) {
   return 0;
 }
 
-void *register_to_ims_service() {
+#if 0
+void register_to_ims_service(void) {
   ims_request_sip_config();
   ims_get_subscription();
   logger(MSG_INFO, "%s finished!\n", __func__);
-  return NULL;
 }
+#endif

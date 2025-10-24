@@ -20,25 +20,24 @@
 #define CPUFREQ_PS "powersave"
 
 int write_to(const char *path, const char *val, int flags);
-uint32_t get_curr_timestamp();
+uint32_t get_curr_timestamp(void);
 void store_adb_setting(bool en);
-void switch_adb(bool en);
-int is_adb_enabled();
-int get_audio_mode();
+int is_adb_enabled(void);
+int get_audio_mode(void);
 void store_audio_output_mode(uint8_t mode);
 
-void reset_usb_port();
-void restart_usb_stack();
-void enable_usb_port();
+void reset_usb_port(void);
+void restart_usb_stack(void);
+void enable_usb_port(void);
 void set_suspend_inhibit(bool mode);
-void prepare_dtr_gpio();
-uint8_t get_dtr_state();
-uint8_t pulse_ring_in();
+//void prepare_dtr_gpio(void);
+//uint8_t get_dtr_state(void);
+uint8_t pulse_ring_in(void);
 
 int get_int_from_str(char *str, int offset);
-void *power_key_event();
-int read_adsp_version();
-int wipe_message_storage();
+void *power_key_event(void *);
+int read_adsp_version(void);
+int wipe_message_storage(void);
 void add_message_to_queue(uint8_t *message, size_t len);
 int send_at_command(char *at_command, size_t cmdlen, char *response, size_t response_sz);
 void enable_cpufreq_performance_mode(bool enable);

@@ -247,7 +247,7 @@ static const struct {
 };
 
 
-void set_cmd_runtime_defaults();
+void set_cmd_runtime_defaults(void);
 uint8_t parse_command(uint8_t *command);
 
 #endif

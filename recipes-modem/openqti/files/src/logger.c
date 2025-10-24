@@ -23,7 +23,7 @@ bool log_to_file = true;
 uint8_t log_level = 0;
 struct timespec startup_time;
 
-void reset_logtime() { clock_gettime(CLOCK_MONOTONIC, &startup_time); }
+void reset_logtime(void) { clock_gettime(CLOCK_MONOTONIC, &startup_time); }
 
 void set_log_method(bool ttyout) {
   if (ttyout) {
@@ -39,9 +39,9 @@ void set_log_level(uint8_t level) {
   }
 }
 
-uint8_t get_log_level() { return log_level; }
+uint8_t get_log_level(void) { return log_level; }
 
-double get_elapsed_time() {
+double get_elapsed_time(void) {
   struct timespec current_time;
   clock_gettime(CLOCK_MONOTONIC, &current_time);
   return (((current_time.tv_sec - startup_time.tv_sec) * 1e9) +
@@ -99,7 +99,7 @@ void dump_to_file(char *filename, char *header, char *format, ...) {
   char bpath[255] = {0};
   va_list args;
   bool write_header = false;
-  snprintf(bpath, 254, "%s%s.csv", get_default_logpath(), filename);
+  snprintf(bpath, sizeof(bpath), "%s%s.csv", get_default_logpath(), filename);
   if (access(bpath, F_OK) != 0) {
     write_header = true;
   }
@@ -217,7 +217,7 @@ void dump_pkt_raw(uint8_t *buf, int pktsize) {
   }
 }
 
-const char *get_command_desc(uint8_t service, uint16_t msgid) {
+static const char *get_command_desc(uint8_t service, uint16_t msgid) {
   switch (service) {
   case QMI_SERVICE_WDS: // WDS
     return get_wds_command(msgid);
@@ -233,7 +233,7 @@ const char *get_command_desc(uint8_t service, uint16_t msgid) {
   return "Unknown command\n";
 }
 
-void pretty_print_tlvs(FILE *fd, size_t initial_offset, uint8_t service,
+static void pretty_print_tlvs(FILE *fd, size_t initial_offset, uint8_t service,
                        uint16_t msgid, uint8_t *buf, int pktsize) {
   size_t curr_offset = initial_offset;
   fprintf(fd, " - Service: %s\n", get_service_name(service));

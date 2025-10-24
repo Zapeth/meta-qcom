@@ -74,7 +74,7 @@ bool is_server_active(uint32_t service, uint32_t instance) {
   return ret;
 }
 
-int find_services() {
+int find_services(void) {
   int i, j, k, fd;
   bool name = false;
   uint32_t instance = 1;
@@ -179,11 +179,11 @@ struct msm_ipc_server_info get_node_port(uint32_t service, uint32_t instance) {
    using it. This sets it up so root and a user with
    UID 54 / GID 54 (modemusr in my custom yocto) can
    access it */
-int setup_ipc_security() {
+int setup_ipc_security(void) {
   int fd;
   int i;
   int ret = 0;
-  int ipc_categories = 511;
+  const int ipc_categories = 511;
   struct irsc_rule *cur_rule;
   cur_rule = calloc(1, (sizeof(struct irsc_rule) + sizeof(uint32_t)));
   logger(MSG_DEBUG, "%s: Setting up MSM IPC Router security...\n", __func__);
@@ -199,7 +199,7 @@ int setup_ipc_security() {
     cur_rule->instance = IRSC_INSTANCE_ALL; // all instances
     cur_rule->group_id[0] = 54;
     if (ioctl(fd, IOCTL_RULES, cur_rule) < 0) {
-      logger(MSG_ERROR, "%s: Error serring rule %i \n", __func__, i);
+      logger(MSG_ERROR, "%s: Error setting rule %i \n", __func__, i);
       ret = 2;
       break;
     }
@@ -218,7 +218,7 @@ int setup_ipc_security() {
 }
 
 /* Connect to DPM and request opening SMD Control port 8 */
-int init_port_mapper_internal() {
+int init_port_mapper_internal(void) {
   int ret, dpmfd;
   struct timeval tv;
   struct portmapper_open_request_shared *dpmreq;
@@ -300,7 +300,7 @@ int init_port_mapper_internal() {
 }
 
 /* Connect to DPM and request opening SMD Control port 8 */
-int init_port_mapper() {
+int init_port_mapper(void) {
   int ret, dpmfd;
   struct timeval tv;
   struct portmapper_open_request_new *dpmreq;
@@ -356,7 +356,7 @@ int init_port_mapper() {
   dpmreq->sw.id = 0x11;
   dpmreq->sw.len = 0x0011;
   dpmreq->sw.valid_ctl_list = 1;
-  dpmreq->sw.ep_type = htole32(5);
+  dpmreq->sw.ep_type = htole32(DATA_EP_TYPE_BAM_DMUX);
   dpmreq->sw.peripheral_id = htole32(8);
   dpmreq->sw.consumer_pipe_num = htole32(1);
   dpmreq->sw.prod_pipe_num = htole32(1);

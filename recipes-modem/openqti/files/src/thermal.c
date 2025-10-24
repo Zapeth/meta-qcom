@@ -36,12 +36,12 @@ int get_temperature(char *sensor_path) {
   return val;
 }
 
-void *thermal_monitoring_thread() {
+void *thermal_monitoring_thread(void *) {
   int sensors[7] = {0};
   int prev_sensor_reading[7] = {0};
   char sensor_path[128];
   int i;
-  uint8_t *reply = calloc(160, sizeof(unsigned char));
+  uint8_t *reply = calloc(MAX_MESSAGE_SIZE, sizeof(unsigned char));
   int msglen;
   bool notified_emergency = false;
   bool notified_warning = false;

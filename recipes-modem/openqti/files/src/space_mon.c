@@ -9,7 +9,7 @@
 #include <sys/types.h>
 #include <sys/vfs.h>
 
-int get_available_space_tmpfs_mb() {
+int get_available_space_tmpfs_mb(void) {
   struct statfs sStats;
   if (statfs("/tmp", &sStats) == -1) {
     logger(MSG_INFO, "statfs() failed\n");
@@ -19,7 +19,7 @@ int get_available_space_tmpfs_mb() {
   }
 }
 
-int get_available_space_persist_mb() {
+int get_available_space_persist_mb(void) {
   struct statfs sStats;
   uint32_t size;
   if (statfs("/persist", &sStats) == -1) {
@@ -52,15 +52,14 @@ int cleanup_storage(int storage_id, bool aggressive, char *exclude_file) {
     logger(MSG_ERROR, "%s: Invalid storage selected for cleanup\n", __func__);
     free(path);
     return -EINVAL;
-    break;
   }
 
   dp = opendir(path);
   if (dp != NULL) {
     logger(MSG_ERROR, "Files available for removal\n");
     while ((ep = readdir(dp))) {
-      memset(tmpfile, 0, 512);
-      snprintf(tmpfile, 512, "%s/%s", path, ep->d_name);
+      memset(tmpfile, 0, sizeof(tmpfile));
+      snprintf(tmpfile, sizeof(tmpfile), "%s/%s", path, ep->d_name);
       if (strcmp(ep->d_name, "..") != 0 && 
           strcmp(ep->d_name, ".") != 0 && 
           strcmp(ep->d_name, "openqti.conf") != 0 &&

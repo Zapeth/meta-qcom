@@ -35,7 +35,7 @@ struct {
   uint32_t pkt_data_handle;
 } wds_runtime;
 
-void reset_wds_runtime() {
+void reset_wds_runtime(void) {
   wds_runtime.in_progress = 0;
   wds_runtime.mux_state = 0;
   wds_runtime.user_ordered_stop = 0;
@@ -70,7 +70,7 @@ void notify_network_down(char *reason) {
   }
 }
 
-void notify_network_up() {
+static void notify_network_up(void) {
   uint8_t reply[MAX_MESSAGE_SIZE] = {0};
   size_t strsz =
       snprintf((char *)reply, MAX_MESSAGE_SIZE, "Network connection is ready!");
@@ -78,7 +78,7 @@ void notify_network_up() {
 }
 
 /*
-int wds_sample_req_func() {
+int wds_sample_req_func(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   uint8_t *pkt = malloc(pkt_len);
   memset(pkt, 0, pkt_len);
@@ -135,7 +135,6 @@ int wds_set_autoconnect(uint8_t enable) {
     logger(MSG_ERROR, "%s: Error adding the TLV\n", __func__);
     free(pkt);
     return -EINVAL;
-    curr_offset += sizeof(struct qmi_generic_uint8_t_tlv);
   }
 
   add_pending_message(QMI_SERVICE_WDS, (uint8_t *)pkt, pkt_len);
@@ -143,7 +142,7 @@ int wds_set_autoconnect(uint8_t enable) {
   return 0;
 }
 
-int wds_stop_network() {
+static int wds_stop_network(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    sizeof(struct qmi_generic_uint32_t_tlv);
   uint8_t *pkt = malloc(pkt_len);
@@ -167,7 +166,6 @@ int wds_stop_network() {
     logger(MSG_ERROR, "%s: Error adding the TLV\n", __func__);
     free(pkt);
     return -EINVAL;
-    curr_offset += sizeof(struct qmi_generic_uint32_t_tlv);
   }
 
   add_pending_message(QMI_SERVICE_WDS, (uint8_t *)pkt, pkt_len);
@@ -175,7 +173,7 @@ int wds_stop_network() {
   return 0;
 }
 
-int wds_enable_indications_ipv4() {
+static int wds_enable_indications_ipv4(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    sizeof(struct qmi_generic_uint32_t_tlv);
   uint8_t *pkt = malloc(pkt_len);
@@ -201,7 +199,6 @@ int wds_enable_indications_ipv4() {
     logger(MSG_ERROR, "%s: Error adding the TLV\n", __func__);
     free(pkt);
     return -EINVAL;
-    curr_offset += sizeof(struct qmi_generic_uint32_t_tlv);
   }
 
   add_pending_message(QMI_SERVICE_WDS, (uint8_t *)pkt, pkt_len);
@@ -209,7 +206,7 @@ int wds_enable_indications_ipv4() {
   return 0;
 }
 
-int wds_set_rawip_mode() {
+static int wds_set_rawip_mode(void) {
   int fd;
   struct ifreq *ifr = calloc(1, sizeof(struct ifreq));
   char netdev[] = "rmnet0";
@@ -236,7 +233,8 @@ int wds_set_rawip_mode() {
   return 0;
 }
 
-int wds_bind_mux_data_port() {
+#if 0
+static int wds_bind_mux_data_port(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    sizeof(struct ep_id) + sizeof(struct mux_id);
   uint8_t *pkt = malloc(pkt_len);
@@ -272,8 +270,9 @@ int wds_bind_mux_data_port() {
   free(pkt);
   return 0;
 }
+#endif
 
-int wds_attempt_to_connect() {
+static int wds_attempt_to_connect(void) {
   uint8_t *pkt = NULL;
   size_t curr_offset = 0;
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
@@ -372,7 +371,8 @@ int wds_attempt_to_connect() {
   return 0;
 }
 
-int wds_attempt_to_connect_ims() {
+#if 0
+static int wds_attempt_to_connect_ims(void) {
   uint8_t *pkt = NULL;
   size_t curr_offset = 0;
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
@@ -470,12 +470,13 @@ int wds_attempt_to_connect_ims() {
   free(pkt);
   return 0;
 }
+#endif
 
-void *init_internal_networking() {
+void init_internal_networking(void) {
 
   if (!is_internal_connect_enabled()) {
     logger(MSG_WARN, "%s: Internal networking is disabled\n", __func__);
-    return NULL;
+    return;
   }
 
   while (!get_network_type()) {
@@ -485,7 +486,7 @@ void *init_internal_networking() {
 
   if (wds_runtime.in_progress) {
     logger(MSG_WARN, "%s: Already in progress \n", __func__);
-    return NULL;
+    return;
   }
 
   logger(MSG_INFO, "%s: WDS: Network is ready, try to connect\n", __func__);
@@ -494,12 +495,10 @@ void *init_internal_networking() {
   wds_set_rawip_mode();
 
   wds_attempt_to_connect();
-
-  return NULL;
 }
 
-
-void *init_ims_network() {
+#if 0
+void init_ims_network(void) {
   while (!get_network_type()) {
     logger(MSG_INFO, "[%s] Waiting for network to be ready...\n", __func__);
     sleep(10);
@@ -507,7 +506,7 @@ void *init_ims_network() {
 
   if (wds_runtime.ims_in_progress) {
     logger(MSG_WARN, "%s: Already in progress \n", __func__);
-    return NULL;
+    return;
   }
 
   logger(MSG_INFO, "%s: WDS: Network is ready, try to connect\n", __func__);
@@ -516,9 +515,9 @@ void *init_ims_network() {
   wds_set_rawip_mode();
 
   wds_attempt_to_connect_ims();
-
-  return NULL;
 }
+#endif
+
 void wds_chat_ifup_down(bool start) {
     uint8_t reply[MAX_MESSAGE_SIZE] = {0};
     size_t strsz = 0;

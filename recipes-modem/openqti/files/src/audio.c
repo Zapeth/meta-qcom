@@ -35,7 +35,7 @@ struct {
   uint8_t record_next_call;
 } audio_runtime_state;
 
-void set_audio_runtime_default() {
+void set_audio_runtime_default(void) {
   audio_runtime_state.current_call_state = CALL_STATUS_IDLE;
   audio_runtime_state.sampling_rate = 0;
   audio_runtime_state.output_device = AUDIO_MODE_I2S;
@@ -46,7 +46,7 @@ void set_audio_runtime_default() {
   audio_runtime_state.current_active_call_id = 0;
 }
 
-uint8_t get_current_call_id() {
+uint8_t get_current_call_id(void) {
   return audio_runtime_state.current_active_call_id;
 }
 
@@ -145,7 +145,7 @@ void stop_multimedia_mixer(void) {
   set_mixer_ctl(mixer, HIFI_TX_MULTIMEDIA_MIXER, 0); 
   }
 
-void *play_alerting_tone(void) {
+static void *play_alerting_tone(void *) {
   char *buffer;
   int size;
   int num_read;
@@ -198,11 +198,6 @@ void *play_alerting_tone(void) {
     if (set_params(pcm0, PCM_OUT)) {
       logger(MSG_ERROR, "Error setting TX Params\n");
       pcm_close(pcm0);
-      return NULL;
-    }
-
-    if (!pcm0) {
-      logger(MSG_ERROR, "%s: Unable to open PCM device\n", __func__);
       return NULL;
     }
 
@@ -297,7 +292,8 @@ uint8_t watch_storage(char *filename) {
   }
   return kill_recording;
 }
-void *incall_recording_thread(void) {
+
+static void *incall_recording_thread(void *) {
   char *buffer;
   size_t bufsize;
   FILE *file_rx;
@@ -516,7 +512,9 @@ void set_output_device(int device) {
   audio_runtime_state.output_device = device;
 }
 
+#if 0
 uint8_t get_output_device() { return audio_runtime_state.output_device; }
+#endif
 
 void set_auxpcm_sampling_rate(uint8_t mode) {
   int previous_call_state = audio_runtime_state.current_call_state;
@@ -928,15 +926,17 @@ int start_audio(int type) {
   return 0;
 }
 
-int set_audio_defaults() {
+#if 0
+int set_audio_defaults(void) {
   set_auxpcm_sampling_rate(0); // Set audio mode to 8KPCM
   set_mixer_ctl(mixer, AUX_PCM_MODE, 1);
   set_mixer_ctl(mixer, SEC_AUXPCM_MODE, 1);
   set_mixer_ctl(mixer, AUX_PCM_SAMPLERATE, 0);
   return 0;
 }
+#endif
 
-int set_external_codec_defaults() {
+int set_external_codec_defaults(void) {
   set_auxpcm_sampling_rate(1); // Set audio mode to 16KPCM
   set_mixer_ctl(mixer, AUX_PCM_MODE, 0);
   set_mixer_ctl(mixer, SEC_AUXPCM_MODE, 0);

@@ -32,7 +32,8 @@ const char *get_mdmfs_command(uint16_t msgid) {
   return "MDM_FS: Unknown command\n";
 }
 
-int mdmfs_request_read_file(uint8_t *path) {
+#if 0
+static int mdmfs_request_read_file(uint8_t *path) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    sizeof(struct modemfs_path) + strlen((char*)path);
   uint8_t *pkt = malloc(pkt_len);
@@ -60,14 +61,15 @@ int mdmfs_request_read_file(uint8_t *path) {
     return 0;
 }
 
-int mdmfs_demo_read() {
+static int mdmfs_demo_read(void) {
     char demopath[]= "/nv/item_files/modem/mmode/sms_domain_pref";
     mdmfs_request_read_file((uint8_t *)demopath);
   return 0;
 }
+#endif
 
 /*
-int mdmfs_request_config_list() {
+int mdmfs_request_config_list(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    sizeof(struct mdmfs_indication_key) + sizeof(struct mdmfs_setting_type);
   uint8_t *pkt = malloc(pkt_len);
@@ -124,8 +126,9 @@ int handle_incoming_mdmfs_message(uint8_t *buf, size_t buf_len) {
   return 0;
 }
 
-void *register_to_mdmfs_service() {
+#if 0
+void register_to_mdmfs_service(void) {
   mdmfs_demo_read();
   logger(MSG_INFO, "%s finished!\n", __func__);
-  return NULL;
 }
+#endif

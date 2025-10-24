@@ -10,7 +10,7 @@
 #define PERSISTENT_STORAGE_PATH_BASE "/persist"
 
 
-int get_available_space_tmpfs_mb();
-int get_available_space_persist_mb();
+int get_available_space_tmpfs_mb(void);
+int get_available_space_persist_mb(void);
 int cleanup_storage(int storage_id, bool aggressive, char *exclude_file);
 #endif

@@ -87,6 +87,6 @@ enum VoiceIndicationTLVs {
     VOICE_EVENT_AUTOREJECTED_INCOMING_CALL_END_EVENT = 0x29,
 };
 const char *get_voice_command(uint16_t msgid);
-void *register_to_voice_service();
+void register_to_voice_service(void);
 int handle_incoming_voice_message(uint8_t *buf, size_t buf_len);
 #endif

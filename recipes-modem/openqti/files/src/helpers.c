@@ -35,7 +35,7 @@ int write_to(const char *path, const char *val, int flags) {
   return ret;
 }
 
-uint32_t get_curr_timestamp() {
+uint32_t get_curr_timestamp(void) {
   struct timeval te;
   gettimeofday(&te, NULL); // get current time
   uint32_t milliseconds =
@@ -43,7 +43,7 @@ uint32_t get_curr_timestamp() {
   return milliseconds;
 }
 
-int is_adb_enabled() {
+int is_adb_enabled(void) {
   int fd;
   char buff[32];
   fd = open("/dev/mtdblock12", O_RDONLY);
@@ -89,7 +89,7 @@ void store_adb_setting(bool en) {
   close(fd);
 }
 
-int get_audio_mode() {
+int get_audio_mode(void) {
   int fd;
   char buff[32];
   fd = open("/dev/mtdblock12", O_RDONLY);
@@ -136,7 +136,7 @@ void store_audio_output_mode(uint8_t mode) {
   close(fd);
 }
 
-void reset_usb_port() {
+void reset_usb_port(void) {
   if (write_to(USB_EN_PATH, "0", O_RDWR) < 0) {
     logger(MSG_ERROR, "%s: Error disabling USB \n", __func__);
   }
@@ -146,7 +146,7 @@ void reset_usb_port() {
   }
 }
 
-void restart_usb_stack() {
+void restart_usb_stack(void) {
   char functions[64] = "diag,serial,rmnet";
   if (is_adb_enabled()) {
     strcat(functions, ",ffs");
@@ -182,7 +182,7 @@ void restart_usb_stack() {
   }
 }
 
-void enable_usb_port() {
+void enable_usb_port(void) {
   if (write_to(USB_EN_PATH, "1", O_RDWR) < 0) {
     logger(MSG_ERROR, "%s: Error enabling USB \n", __func__);
   }
@@ -202,7 +202,7 @@ void set_suspend_inhibit(bool mode) {
   }
 }
 
-char *get_gpio_dirpath(char *gpio) {
+static char *get_gpio_dirpath(char *gpio) {
   char *path;
   path = calloc(256, sizeof(char));
   snprintf(path, 256, "%s%s/%s", GPIO_SYSFS_BASE, gpio, GPIO_SYSFS_DIRECTION);
@@ -210,7 +210,7 @@ char *get_gpio_dirpath(char *gpio) {
   return path;
 }
 
-char *get_gpio_value_path(char *gpio) {
+static char *get_gpio_value_path(char *gpio) {
   char *path;
   path = calloc(256, sizeof(char));
   snprintf(path, 256, "%s%s/%s", GPIO_SYSFS_BASE, gpio, GPIO_SYSFS_VALUE);
@@ -220,14 +220,14 @@ char *get_gpio_value_path(char *gpio) {
 /* We're not using this: */
 
 /*
-void prepare_dtr_gpio() {
+void prepare_dtr_gpio(void) {
   logger(MSG_INFO, "%s: Getting GPIO ready\n", __func__);
   if (write_to(GPIO_EXPORT_PATH, GPIO_DTR, O_WRONLY) < 0) {
     logger(MSG_ERROR, "%s: Error exporting GPIO_DTR pin\n", __func__);
   }
 }
 
-uint8_t get_dtr_state() {
+uint8_t get_dtr_state(void) {
   int dtr, ret;
   char dtrval;
   dtr = open(get_gpio_value_path(GPIO_DTR), O_RDONLY | O_NONBLOCK);
@@ -251,7 +251,7 @@ uint8_t get_dtr_state() {
   return ret;
 } */
 
-uint8_t pulse_ring_in() {
+uint8_t pulse_ring_in(void) {
   int i;
   logger(MSG_INFO, "[[[RING IN]]]\n");
 
@@ -305,7 +305,7 @@ int get_int_from_str(char *str, int offset) {
   return val;
 }
 
-void *power_key_event() {
+void *power_key_event(void *) {
   int fd = 0;
   struct input_event ev;
   double elapsed_time = 0;
@@ -346,7 +346,7 @@ void *power_key_event() {
   return NULL;
 }
 
-int read_adsp_version() {
+int read_adsp_version(void) {
   char *md5_result;
   char *hex_md5_res;
   int i, j;
@@ -382,7 +382,7 @@ int read_adsp_version() {
   return element;
 }
 
-int wipe_message_storage() {
+int wipe_message_storage(void) {
   int fd, sz, i;
   char command[128];
 

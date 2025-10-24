@@ -92,14 +92,14 @@ enum {
   CMD_ID_ACTION_INTERNAL_NETWORK_SET_AUTH_METHOD,
 };
 
-void cmd_get_running_config();
-void cmd_get_rmnet_stats();
-void cmd_get_gps_stats();
-void cmd_get_help();
+void cmd_get_running_config(void);
+void cmd_get_rmnet_stats(void);
+void cmd_get_gps_stats(void);
+void cmd_get_help(void);
 
-int cmd_get_uptime();
-int cmd_get_load_avg();
-int cmd_get_memory();
+int cmd_get_uptime(void);
+int cmd_get_load_avg(void);
+int cmd_get_memory(void);
 void cmd_set_custom_modem_name(uint8_t *command);
 void cmd_enable_service_debugging_for_service_id(uint8_t *command);
 void cmd_set_new_signal_tracking_mode(uint8_t *command);
@@ -107,11 +107,11 @@ void cmd_set_custom_user_name(uint8_t *command);
 void cmd_delete_task(uint8_t *command);
 void cmd_debug_gsm7_cb_message(uint8_t *command);
 void cmd_debug_ucs2_cb_message(uint8_t *command);
-void cmd_dump_signal_report();
-void *cmd_delayed_shutdown();
-void *cmd_delayed_reboot();
+void cmd_dump_signal_report(void);
+void *cmd_delayed_shutdown(void *);
+void *cmd_delayed_reboot(void *);
 void *cmd_schedule_call(void *cmd);
-void cmd_render_gsm_signal_data();
+void cmd_render_gsm_signal_data(void);
 void cmd_schedule_reminder(uint8_t *command);
 void cmd_schedule_wakeup(uint8_t *command);
 void cmd_suspend_call_notifications(uint8_t *command);
@@ -122,11 +122,11 @@ void cmd_configure_apn_username(uint8_t *command);
 void cmd_configure_apn_password(uint8_t *command);
 void cmd_configure_internal_network_auth_method(uint8_t *command);
 void cmd_configure_signal_tracking_cell_notification(uint8_t *command);
-void cmd_clear_internal_networking_auth();
+void cmd_clear_internal_networking_auth(void);
 void cmd_set_cb_broadcast(bool en);
 
-void cmd_get_openqti_log();
-void cmd_get_kernel_log();
-void cmd_get_sw_version();
-void cmd_thank_you();
+void cmd_get_openqti_log(void);
+void cmd_get_kernel_log(void);
+void cmd_get_sw_version(void);
+void cmd_thank_you(void);
 #endif

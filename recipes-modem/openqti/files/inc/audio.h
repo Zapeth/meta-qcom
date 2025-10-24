@@ -211,7 +211,6 @@ void set_audio_runtime_default(void);
 uint8_t get_current_call_id(void);
 int use_external_codec(void);
 void set_output_device(int device);
-uint8_t get_output_device(void);
 void set_audio_mute(bool mute);
 /* Mixer functions */
 struct mixer *mixer_open(const char *device);
@@ -234,7 +233,6 @@ int mixer_ctl_set_gain(struct mixer_ctl *ctl, int call_type, int value);
 int stop_audio(void);
 int start_audio(int type);
 void handle_call_pkt(uint8_t *pkt, int sz, uint8_t phone_number[MAX_PHONE_NUMBER_LENGTH], size_t phone_num_len);
-int set_audio_defaults(void);
 int set_external_codec_defaults(void);
 int pcm_write(struct pcm *pcm, void *data, unsigned count);
 unsigned int pcm_get_buffer_size(const struct pcm *pcm);

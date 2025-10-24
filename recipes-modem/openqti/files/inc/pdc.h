@@ -108,6 +108,6 @@ struct pdc_config_list {
 } __attribute__((packed));
 
 const char *get_pdc_command(uint16_t msgid);
-void *register_to_pdc_service();
+void *register_to_pdc_service(void);
 int handle_incoming_pdc_message(uint8_t *buf, size_t buf_len);
 #endif

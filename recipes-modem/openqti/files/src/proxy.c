@@ -32,7 +32,7 @@ struct {
   struct pkt_stats gps_packet_stats;
 } proxy_rt;
 
-void proxy_rt_reset() {
+void proxy_rt_reset(void) {
   proxy_rt.is_usb_suspended = 0;
   proxy_rt.is_service_debugging_enabled = 0;
   proxy_rt.debug_service_id = 0;
@@ -43,19 +43,19 @@ void enable_service_debugging(uint8_t service_id) {
   proxy_rt.is_service_debugging_enabled = 1;
 }
 
-void disable_service_debugging() {
+void disable_service_debugging(void) {
   proxy_rt.is_service_debugging_enabled = 0;
   proxy_rt.debug_service_id = 0;
 }
-struct pkt_stats get_rmnet_stats() {
+struct pkt_stats get_rmnet_stats(void) {
   return proxy_rt.rmnet_packet_stats;
 }
 
-struct pkt_stats get_gps_stats() {
+struct pkt_stats get_gps_stats(void) {
   return proxy_rt.gps_packet_stats;
 }
 
-int get_transceiver_suspend_state() {
+int get_transceiver_suspend_state(void) {
   int fd, val = 0;
   char readval[6];
   proxy_rt.is_usb_suspended = 0;
@@ -84,20 +84,8 @@ int get_transceiver_suspend_state() {
   return proxy_rt.is_usb_suspended;
 }
 
-/*
- * GPS does funky stuff when enabled and suspended
- *  When GPS is turned on and the pinephone is suspended
- *  there's a buffer that starts filling up. Once it's full
- *  it triggers a kernel panic that brings the whole thing
- *  down.
- *  Since we don't want to kill user's GPS session, but at
- *  the same time we don't want the modem to die, we just
- *  allow the buffer to slowly drain of NMEA messages but
- *  we ignore them without sending them to the USB port.
- *  When phone wakes up again (assuming something was
- *  using it), GPS is still active and won't need resyncing
- */
-void find_and_set_current_sms_memory_index(uint8_t *buf, int len) {
+#if 0
+static void find_and_set_current_sms_memory_index(uint8_t *buf, int len) {
   char *pos;
   uint8_t val;
   if (strstr((char *)buf, "+CMTI: \"ME\",") != NULL) {
@@ -111,8 +99,22 @@ void find_and_set_current_sms_memory_index(uint8_t *buf, int len) {
   }
   pos = NULL;
 }
+#endif
 
-void *gps_proxy() {
+/*
+ * GPS does funky stuff when enabled and suspended
+ *  When GPS is turned on and the pinephone is suspended
+ *  there's a buffer that starts filling up. Once it's full
+ *  it triggers a kernel panic that brings the whole thing
+ *  down.
+ *  Since we don't want to kill user's GPS session, but at
+ *  the same time we don't want the modem to die, we just
+ *  allow the buffer to slowly drain of NMEA messages but
+ *  we ignore them without sending them to the USB port.
+ *  When phone wakes up again (assuming something was
+ *  using it), GPS is still active and won't need resyncing
+ */
+void *gps_proxy(void *) {
   struct node_pair *nodes;
   nodes = calloc(1, sizeof(struct node_pair));
   int ret;
@@ -201,7 +203,7 @@ void *gps_proxy() {
   }
 }
 
-uint8_t process_simulated_packet(uint8_t source, int adspfd, int usbfd) {
+static uint8_t process_simulated_packet(uint8_t source, int adspfd, int usbfd) {
   /* Messaging */
   if (is_message_pending() && get_notification_source() == MSG_INTERNAL) {
     process_message_queue(usbfd);
@@ -247,7 +249,7 @@ uint8_t process_simulated_packet(uint8_t source, int adspfd, int usbfd) {
   return 0;
 }
 
-uint8_t process_wms_packet(void *bytes, size_t len, int adspfd, int usbfd) {
+static uint8_t process_wms_packet(void *bytes, size_t len, int adspfd, int usbfd) {
   int needs_rerouting = 0;
   if (is_message_pending() && get_notification_source() == MSG_INTERNAL) {
     logger(MSG_DEBUG, "%s: We need to do stuff\n", __func__);
@@ -264,7 +266,7 @@ uint8_t process_wms_packet(void *bytes, size_t len, int adspfd, int usbfd) {
  *    and if needed, moves the message somewhere else
  *    for further processing
  */
-uint8_t process_packet(uint8_t source, uint8_t *pkt, size_t pkt_size,
+static uint8_t process_packet(uint8_t source, uint8_t *pkt, size_t pkt_size,
                        int adspfd, int usbfd) {
   struct qmux_packet *qmux_header;
 
@@ -382,7 +384,7 @@ uint8_t process_packet(uint8_t source, uint8_t *pkt, size_t pkt_size,
  *
  */
 
-uint8_t is_inject_needed() {
+static uint8_t is_inject_needed(void) {
   if (is_message_pending() && get_notification_source() == MSG_INTERNAL) {
     logger(MSG_DEBUG, "%s: Internal generated message\n", __func__);
     return 1;

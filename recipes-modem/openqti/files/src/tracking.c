@@ -14,31 +14,33 @@
 #include "logger.h"
 #include "tracking.h"
 
+#define MAX_TRACKING_SERVICES 32
+
 struct {
-  struct service_pair services[33];
+  struct service_pair services[MAX_TRACKING_SERVICES+1];
   uint8_t last_active;
   uint32_t regtime;
   uint8_t host_side_managing_app;
   uint8_t dirty_reconnects;
 } client_tracking;
 
-void reset_client_handler() {
+void reset_client_handler(void) {
   client_tracking.last_active = 0;
   client_tracking.regtime = 0;
   client_tracking.host_side_managing_app = 0;
-  for (int i = 0; i < 32; i++) {
+  for (int i = 0; i < MAX_TRACKING_SERVICES; i++) {
     client_tracking.services[i].service = 0;
     client_tracking.services[i].instance = 0;
   }
 }
 
-void reset_dirty_reconnects() { client_tracking.dirty_reconnects = 0; }
+void reset_dirty_reconnects(void) { client_tracking.dirty_reconnects = 0; }
 
-uint8_t get_dirty_reconnects() { return client_tracking.dirty_reconnects; }
+uint8_t get_dirty_reconnects(void) { return client_tracking.dirty_reconnects; }
 int get_num_instances_for_service(int service) {
   int i;
   int svcs = 0;
-  for (i = 0; i < 32; i++) {
+  for (i = 0; i < MAX_TRACKING_SERVICES; i++) {
     if (service == client_tracking.services[i].service) {
       svcs++;
     }
@@ -68,7 +70,7 @@ int add_client(uint8_t service, uint8_t instance) {
 
 int remove_client(uint8_t service, uint8_t instance) {
   int i;
-  for (i = 32; i >= 0; i--) {
+  for (i = MAX_TRACKING_SERVICES; i >= 0; i--) {
     if (client_tracking.services[i].service == service &&
         client_tracking.services[i].instance == instance) {
       client_tracking.services[i].service = 0;
@@ -104,9 +106,9 @@ int set_current_host_app(uint8_t app) {
   return -EINVAL;
 }
 
-void update_register_time() { client_tracking.regtime = get_curr_timestamp(); }
+void update_register_time(void) { client_tracking.regtime = get_curr_timestamp(); }
 
-uint8_t get_current_host_app() {
+uint8_t get_current_host_app(void) {
   return client_tracking.host_side_managing_app;
 }
 
@@ -229,7 +231,7 @@ void force_close_qmi(int fd) {
   }
   client_tracking.regtime = 0;
   client_tracking.last_active = 0;
-  for (i = 0; i < 32; i++) {
+  for (i = 0; i < MAX_TRACKING_SERVICES; i++) {
     client_tracking.services[i].service = 0;
     client_tracking.services[i].instance = 0;
   }

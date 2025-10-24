@@ -32,11 +32,11 @@ struct {
   bool negative_offset;
 } time_sync_data;
 
-int get_timezone() { return time_sync_data.timezone_offset; }
+int get_timezone(void) { return time_sync_data.timezone_offset; }
 
-bool is_timezone_offset_negative() { return time_sync_data.negative_offset; }
+bool is_timezone_offset_negative(void) { return time_sync_data.negative_offset; }
 
-void *time_sync() {
+void *time_sync(void *) {
   int cmd_ret;
   char *begin;
   int tmp;

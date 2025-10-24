@@ -31,11 +31,8 @@ const char *get_voice_command(uint16_t msgid) {
 }
 
 
-int voice_register_to_events() {
-  size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
-                   (19 * sizeof(struct qmi_generic_uint8_t_tlv));
-  uint8_t *pkt = malloc(pkt_len);
-  uint8_t tlvs[] = {
+static int voice_register_to_events(void) {
+  const uint8_t tlvs[] = {
       VOICE_EVENT_DTMF,
       VOICE_EVENT_VOICE_PRIVACY,
       VOICE_EVENT_SUPPLEMENTARY_SERVICES,
@@ -54,7 +51,11 @@ int voice_register_to_events() {
       VOICE_EVENT_EMERGENCY_CALL_STATUS_EVENTS,
       VOICE_EVENT_CALL_REESTABLISHMENT_STATUS,
       VOICE_EVENT_EMERGENCY_CALL_OPERATING_MODE_EVENT,
-      VOICE_EVENT_AUTOREJECTED_INCOMING_CALL_END_EVENT};
+      VOICE_EVENT_AUTOREJECTED_INCOMING_CALL_END_EVENT
+  };
+  size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
+                   (sizeof(tlvs) * sizeof(struct qmi_generic_uint8_t_tlv));
+  uint8_t *pkt = malloc(pkt_len);
   memset(pkt, 0, pkt_len);
   if (build_qmux_header(pkt, pkt_len, 0x00, QMI_SERVICE_VOICE, 0) < 0) {
     logger(MSG_ERROR, "%s: Error adding the qmux header\n", __func__);
@@ -68,7 +69,7 @@ int voice_register_to_events() {
     return -EINVAL;
   }
   size_t curr_offset = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
-  for (int i = 0; i < 19; i++) {
+  for (int i = 0; i < sizeof(tlvs); i++) {
 
     if (build_u8_tlv(pkt, pkt_len, curr_offset,
                      tlvs[i], 1) < 0) {
@@ -101,8 +102,7 @@ int handle_incoming_voice_message(uint8_t *buf, size_t buf_len) {
   return 0;
 }
 
-void *register_to_voice_service() {
+void register_to_voice_service(void) {
   voice_register_to_events();
   logger(MSG_INFO, "%s finished!\n", __func__);
-  return NULL;
 }

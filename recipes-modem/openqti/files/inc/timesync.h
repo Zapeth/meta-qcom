@@ -10,7 +10,7 @@
 #define GET_QLTS "AT+QLTS\r"
 #define GET_CCLK "AT+CCLK?\r"
 
-int get_timezone();
-bool is_timezone_offset_negative();
-void *time_sync();
+int get_timezone(void);
+bool is_timezone_offset_negative(void);
+void *time_sync(void *);
 #endif

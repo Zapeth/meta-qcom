@@ -32,11 +32,11 @@ const char *get_pdc_command(uint16_t msgid) {
   return "PDC: Unknown command\n";
 }
 
-int pdc_register_to_events() {
+static int pdc_register_to_events(void) {
+  const uint8_t tlvs[] = {0x10, 0x11};
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
-                   (2 * sizeof(struct qmi_generic_uint8_t_tlv));
+                   (sizeof(tlvs) * sizeof(struct qmi_generic_uint8_t_tlv));
   uint8_t *pkt = malloc(pkt_len);
-  uint8_t tlvs[] = {0x10, 0x11};
   memset(pkt, 0, pkt_len);
   if (build_qmux_header(pkt, pkt_len, 0x00, QMI_SERVICE_PDC, 0) < 0) {
     logger(MSG_ERROR, "%s: Error adding the qmux header\n", __func__);
@@ -50,7 +50,7 @@ int pdc_register_to_events() {
     return -EINVAL;
   }
   size_t curr_offset = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
-  for (int i = 0; i < 2; i++) {
+  for (int i = 0; i < sizeof(tlvs); i++) {
 
     if (build_u8_tlv(pkt, pkt_len, curr_offset, tlvs[i], 1) < 0) {
       logger(MSG_ERROR, "%s: Error adding the TLV\n", __func__);
@@ -67,7 +67,7 @@ int pdc_register_to_events() {
 }
 
 
-int pdc_request_config_list() {
+static int pdc_request_config_list(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    sizeof(struct pdc_indication_key) + sizeof(struct pdc_setting_type);
   uint8_t *pkt = malloc(pkt_len);
@@ -100,7 +100,8 @@ int pdc_request_config_list() {
   free(pkt);
   return 0;
 }
-int pdc_read_config_list(uint8_t *buf, size_t buf_len) {
+
+static int pdc_read_config_list(uint8_t *buf, size_t buf_len) {
     uint16_t qmi_err = did_qmi_op_fail(buf, buf_len);
     if (qmi_err == QMI_RESULT_FAILURE) {
       logger(MSG_ERROR, "%s Get config failed!\n", __func__);
@@ -152,7 +153,7 @@ int handle_incoming_pdc_message(uint8_t *buf, size_t buf_len) {
     case PERSISTENT_DEVICE_CONFIG_RESET:
     case PERSISTENT_DEVICE_CONFIG_GET_SUPPORTED_MSGS:
     case PERSISTENT_DEVICE_CONFIG_GET_SUPPORTED_FIELDS:
-    break;
+        break;
     case PERSISTENT_DEVICE_CONFIG_INDICATION_REGISTER:
         pdc_request_config_list();
         break;
@@ -184,7 +185,7 @@ int handle_incoming_pdc_message(uint8_t *buf, size_t buf_len) {
   return 0;
 }
 
-void *register_to_pdc_service() {
+void *register_to_pdc_service(void) {
   pdc_register_to_events();
   logger(MSG_INFO, "%s finished!\n", __func__);
   return NULL;

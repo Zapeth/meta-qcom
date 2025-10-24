@@ -12,6 +12,6 @@
 #define THERMAL_TEMP_CRITICAL 90
 #define THERMAL_TEMP_WARNING 87
 #define THERMAL_TEMP_INFO 81
-void *thermal_monitoring_thread();
+void *thermal_monitoring_thread(void *);
 
 #endif

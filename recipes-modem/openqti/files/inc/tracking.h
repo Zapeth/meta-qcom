@@ -46,19 +46,19 @@ static const struct {
 #define HOST_USES_OFONO 0x02
 #define MAX_ACTIVE_CLIENTS 22 // ModemManager uses 9-10
 
-void reset_client_handler();
+void reset_client_handler(void);
 int get_num_instances_for_service(int service);
 bool is_register_release_request(uint8_t *pkt, int sz);
 int add_client(uint8_t service, uint8_t instance);
 int remove_client(uint8_t service, uint8_t instance);
 int set_current_host_app(uint8_t app);
-void update_register_time();
-uint8_t get_current_host_app();
+void update_register_time(void);
+uint8_t get_current_host_app(void);
 int track_client_count(uint8_t *pkt, int from, int sz, int fd, int rmnet_fd);
 void force_close_qmi(int fd);
 void send_rmnet_ioctls(int fd);
-void reset_client_handler();
-void reset_dirty_reconnects();
-uint8_t get_dirty_reconnects();
+void reset_client_handler(void);
+void reset_dirty_reconnects(void);
+uint8_t get_dirty_reconnects(void);
 const char *get_ctl_command(uint16_t msgid);
 #endif

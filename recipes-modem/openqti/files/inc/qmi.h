@@ -510,8 +510,8 @@ int build_u32_tlv(void *output, size_t output_len, size_t offset, uint8_t id,
 void clear_current_transaction_id(uint8_t service);
 uint16_t get_transaction_id_for_service(uint8_t service);
 int add_pending_message(uint8_t service, uint8_t *buf, size_t buf_len);
-void *init_internal_qmi_client();
-uint8_t is_internal_qmi_client_ready();
+void *init_internal_qmi_client(void *);
+uint8_t is_internal_qmi_client_ready(void);
 uint16_t count_tlvs_in_message(uint8_t *bytes, size_t len);
-void *start_service_initialization_thread();
+void *start_service_initialization_thread(void *);
 #endif

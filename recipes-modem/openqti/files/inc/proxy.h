@@ -14,13 +14,13 @@ struct pkt_stats {
   uint32_t failed;
   uint32_t other;
 };
-void proxy_rt_reset();
+void proxy_rt_reset(void);
 void enable_service_debugging(uint8_t service_id);
-void disable_service_debugging();
+void disable_service_debugging(void);
 
-struct pkt_stats get_rmnet_stats();
-struct pkt_stats get_gps_stats();
-int get_transceiver_suspend_state();
-void *gps_proxy();
+struct pkt_stats get_rmnet_stats(void);
+struct pkt_stats get_gps_stats(void);
+int get_transceiver_suspend_state(void);
+void *gps_proxy(void *);
 void *rmnet_proxy(void *node_data);
 #endif

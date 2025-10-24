@@ -42,7 +42,7 @@
  *              88                                             88
  */
 
-void print_banner() {
+static void print_banner(void) {
     fprintf(stdout, "                                                                          88  \n");
     fprintf(stdout, "                                                                   ,d     ""  \n");
     fprintf(stdout, "                                                                   88         \n");

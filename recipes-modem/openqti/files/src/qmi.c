@@ -60,9 +60,6 @@ void prepare_internal_pkt(void *bytes, size_t len) {
       (struct qmi_packet *)(bytes + sizeof(struct qmux_packet));
   qmi->transaction_id =
       internal_qmi_client.services[pkt->service].transaction_id;
-
-  pkt = NULL;
-  qmi = NULL;
 }
 
 /* Get Message ID from a QMI control message*/
@@ -184,25 +181,17 @@ uint16_t did_qmi_op_fail(uint8_t *bytes, size_t len) {
         logger(MSG_DEBUG, "** QMI OP Succeeded: Code 0x%.4x (%s)\n",
                this_tlv->response, get_qmi_error_string(this_tlv->response));
       }
-      arr = NULL;
-      this_tlv = NULL;
       return result;
     }
     cur_byte += le16toh(this_tlv->generic_result_size) + sizeof(uint8_t) +
                 sizeof(uint16_t);
     if (cur_byte <= 0 || cur_byte > len) {
       logger(MSG_ERROR, "Current byte is less than or exceeds size\n");
-      arr = NULL;
-      this_tlv = NULL;
       return result;
     }
   }
   logger(MSG_WARN, "%s: Couldn't find an indication TLV\n", __func__);
-  result = QMI_RESULT_UNKNOWN;
-
-  arr = NULL;
-  this_tlv = NULL;
-  return result;
+  return QMI_RESULT_UNKNOWN;
 }
 
 /*
@@ -223,7 +212,6 @@ int build_qmux_header(void *output, size_t output_len, uint8_t control,
   pkt->control = control;
   pkt->service = service;
   pkt->instance_id = instance;
-  pkt = NULL;
   return 0;
 }
 
@@ -244,7 +232,6 @@ int build_qmi_header(void *output, size_t output_len, uint8_t ctlid,
   pkt->msgid = message_id;
   pkt->length =
       output_len - sizeof(struct qmux_packet) - sizeof(struct qmi_packet);
-  pkt = NULL;
   return 0;
 }
 
@@ -260,7 +247,6 @@ int build_u8_tlv(void *output, size_t output_len, size_t offset, uint8_t id,
   pkt->id = id;
   pkt->len = 0x01;
   pkt->data = data;
-  pkt = NULL;
   return 0;
 }
 
@@ -276,7 +262,6 @@ int build_u32_tlv(void *output, size_t output_len, size_t offset, uint8_t id,
   pkt->id = id;
   pkt->len = 0x04;
   pkt->data = data;
-  pkt = NULL;
   return 0;
 }
 uint16_t count_tlvs_in_message(uint8_t *bytes, size_t len) {
@@ -296,13 +281,9 @@ uint16_t count_tlvs_in_message(uint8_t *bytes, size_t len) {
     cur_byte += le16toh(this_tlv->len) + sizeof(uint8_t) + sizeof(uint16_t);
     if (cur_byte <= 0 || cur_byte > len) {
       logger(MSG_ERROR, "Current byte is less than or exceeds size\n");
-      arr = NULL;
-      this_tlv = NULL;
       return num_tlvs;
     }
   }
-  arr = NULL;
-  this_tlv = NULL;
   return num_tlvs;
 }
 
@@ -355,7 +336,7 @@ size_t write_to_qmi_port(void *buff, size_t bufsz) {
 }
 
 /*** TEEEEESSTTIIIIIINNNNNGGGGGG   */
-int qmi_ctl_get_svc_availability() {
+int qmi_ctl_get_svc_availability(void) {
   uint8_t *buff = malloc(sizeof(struct qmi_ctl_service_availability_request));
   struct qmi_ctl_service_availability_request *request = NULL;
 
@@ -382,7 +363,7 @@ int qmi_ctl_get_svc_availability() {
 }
 
 
-int qmi_ctl_set_svc_availability_for_req() {
+int qmi_ctl_set_svc_availability_for_req(void) {
   uint8_t *buff = malloc(sizeof(struct qmi_ctl_set_service_availability));
   struct qmi_ctl_set_service_availability *request = NULL;
 
@@ -444,7 +425,7 @@ int allocate_qmi_client(uint8_t service) {
  * Returns either 1 or 0 if there's a pending message to deliver
  * to the baseband
  */
-uint8_t is_internal_qmi_message_pending() {
+uint8_t is_internal_qmi_message_pending(void) {
   if (internal_qmi_client.has_pending_message) {
     logger(MSG_DEBUG, "%s: Pending messages found\n", __func__);
     return 1;
@@ -511,7 +492,7 @@ void set_transaction_id_for_service(uint8_t service, uint16_t transaction_id) {
 /*
  * Looks for pending internal messages and dispatches them from the service
  */
-int send_pending_internal_qmi_messages() {
+int send_pending_internal_qmi_messages(void) {
   uint8_t clear_pending_flag = 1;
   if (!internal_qmi_client.has_pending_message) {
     logger(MSG_WARN, "%s was called with no pending messages!\n", __func__);
@@ -748,7 +729,7 @@ void dispatch_incoming_qmi_message(uint8_t *buf, size_t buf_len) {
  * be able to dispatch data from services, and also route incoming data
  * from QMI to the required service
  */
-void *init_internal_qmi_client() {
+void *init_internal_qmi_client(void *) {
   size_t buf_len;
   fd_set readfds;
   uint8_t buf[MAX_PACKET_SIZE];
@@ -803,19 +784,19 @@ void *init_internal_qmi_client() {
 
 
       /* Demo: put code below */
-    }
-
-    return NULL;
   }
 
-  uint8_t is_internal_qmi_client_ready() {
-    return internal_qmi_client.is_initialized;
-  }
+  return NULL;
+}
+
+uint8_t is_internal_qmi_client_ready(void) {
+  return internal_qmi_client.is_initialized;
+}
 
 /*
  * We kickstart connections to all services from here
  */
-void *start_service_initialization_thread() {
+void *start_service_initialization_thread(void *) {
   do {
     logger(MSG_INFO, "%s: Waiting for QMI client ready...\n", __func__);
     sleep(1);

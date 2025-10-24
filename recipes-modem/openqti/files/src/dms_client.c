@@ -44,7 +44,7 @@ struct {
   uint8_t sim_lock_status;
 } dms_runtime;
 
-void print_modem_information() {
+void print_modem_information(void) {
   logger(MSG_INFO, "Queried modem info:\n");
   logger(MSG_INFO, "\t Model: %s\n", dms_runtime.modem_model);
   logger(MSG_DEBUG, "\t Serial Number: %s\n", dms_runtime.modem_serial_num);
@@ -66,19 +66,22 @@ void print_modem_information() {
   logger(MSG_DEBUG, "\t ADSP: %s\n", dms_runtime.firmware_sections.adsp);
 }
 
-uint8_t get_sim_lock_state() {
+uint8_t get_sim_lock_state(void) {
   return dms_runtime.sim_lock_status;
 }
-const char *dms_get_modem_revision() { return dms_runtime.modem_revision; }
-const char *dms_get_modem_modem_serial_num() {
+const char *dms_get_modem_revision(void) { return dms_runtime.modem_revision; }
+
+const char *dms_get_modem_modem_serial_num(void) {
   return dms_runtime.modem_serial_num;
 }
 
-const char *dms_get_modem_modem_hw_rev() { return dms_runtime.modem_hw_rev; }
+const char *dms_get_modem_modem_hw_rev(void) { return dms_runtime.modem_hw_rev; }
 
-const char *dms_get_modem_modem_model() { return dms_runtime.modem_model; }
+const char *dms_get_modem_modem_model(void) { return dms_runtime.modem_model; }
 
-const char *dms_get_modem_modem_sw_ver() { return dms_runtime.modem_sw_ver; }
+#if 0
+const char *dms_get_modem_modem_sw_ver(void) { return dms_runtime.modem_sw_ver; }
+#endif
 
 const char *get_dms_command(uint16_t msgid) {
   for (uint16_t i = 0;
@@ -90,7 +93,7 @@ const char *get_dms_command(uint16_t msgid) {
   return "DMS: Unknown command\n";
 }
 
-const char *get_sim_unlock_state_text(uint8_t state) {
+static const char *get_sim_unlock_state_text(uint8_t state) {
   switch (state) {
     case 1:
       return "PIN enabled, SIM locked";
@@ -102,7 +105,7 @@ const char *get_sim_unlock_state_text(uint8_t state) {
   return "Unknown state";
 }
 
-int dms_request_model() {
+static int dms_request_model(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   uint8_t *pkt = malloc(pkt_len);
   memset(pkt, 0, pkt_len);
@@ -127,7 +130,7 @@ int dms_request_model() {
   return 0;
 }
 
-int dms_request_serial_number() {
+static int dms_request_serial_number(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   uint8_t *pkt = malloc(pkt_len);
   memset(pkt, 0, pkt_len);
@@ -152,7 +155,7 @@ int dms_request_serial_number() {
   return 0;
 }
 
-int dms_request_revision() {
+static int dms_request_revision(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   uint8_t *pkt = malloc(pkt_len);
   memset(pkt, 0, pkt_len);
@@ -177,7 +180,7 @@ int dms_request_revision() {
   return 0;
 }
 
-int dms_request_hw_rev() {
+static int dms_request_hw_rev(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   uint8_t *pkt = malloc(pkt_len);
   memset(pkt, 0, pkt_len);
@@ -199,7 +202,7 @@ int dms_request_hw_rev() {
   return 0;
 }
 
-int dms_register_to_events() {
+int dms_register_to_events(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    (1 * sizeof(struct qmi_generic_uint8_t_tlv));
   uint8_t *pkt = malloc(pkt_len);
@@ -211,7 +214,7 @@ int dms_register_to_events() {
    * through the tlvs and attempt to register to receive indications
    * for each one. If one fails to register the others will still work
    */
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < sizeof(tlvs); i++) {
     memset(pkt, 0, pkt_len);
     if (build_qmux_header(pkt, pkt_len, 0x00, QMI_SERVICE_DMS, 0) < 0) {
       logger(MSG_ERROR, "%s: Error adding the qmux header\n", __func__);
@@ -237,7 +240,7 @@ int dms_register_to_events() {
   return 0;
 }
 
-int dms_register_to_indications() {
+int dms_register_to_indications(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet) +
                    (3 * sizeof(struct qmi_generic_uint8_t_tlv));
   uint8_t *pkt = malloc(pkt_len);
@@ -281,7 +284,7 @@ int dms_register_to_indications() {
   return 0;
 }
 
-int dms_request_sw_ver() {
+static int dms_request_sw_ver(void) {
   size_t pkt_len = sizeof(struct qmux_packet) + sizeof(struct qmi_packet);
   uint8_t *pkt = malloc(pkt_len);
   memset(pkt, 0, pkt_len);
@@ -331,7 +334,7 @@ void parse_dms_event_report(uint8_t *buf, size_t buf_len) {
         DMS_EVENT_ACT_STATE,   DMS_EVENT_OPERATING_MODE, DMS_EVENT_CAPABILITY};
     uint16_t tlvs = count_tlvs_in_message(buf, buf_len);
     logger(MSG_INFO, "%s: Found %u events in this message\n", __func__, tlvs);
-    for (uint8_t i = 0; i < 6; i++) {
+    for (uint8_t i = 0; i < sizeof(available_events); i++) {
       int offset = get_tlv_offset_by_id(buf, buf_len, available_events[i]);
       if (offset > 0) {
         logger(MSG_INFO, "%s: TLV %.2x found at offset %.2x\n", __func__,
@@ -496,7 +499,7 @@ int handle_incoming_dms_message(uint8_t *buf, size_t buf_len) {
               break;
             default:
               logger(MSG_WARN,
-                     "%s: Unknwon firmware piece 0x%x with version %s\n",
+                     "%s: Unknown firmware piece 0x%x with version %s\n",
                      rel->section, rel->fw_version);
               break;
             }
@@ -515,11 +518,10 @@ int handle_incoming_dms_message(uint8_t *buf, size_t buf_len) {
   return 0;
 }
 
-void dms_retrieve_modem_info() {
+void dms_retrieve_modem_info(void) {
   dms_request_model();
   dms_request_hw_rev();
   dms_request_revision();
   dms_request_serial_number();
   dms_request_sw_ver();
- return;
 }
