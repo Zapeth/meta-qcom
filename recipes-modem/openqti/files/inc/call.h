@@ -365,15 +365,14 @@ struct call_accept_ack {
   struct call_id_tlv call_id;
 } __attribute__((packed));
 /* Functions */
-void reset_call_state();
+void reset_call_state(void);
 void set_pending_call_flag(bool en);
 void set_looped_message(bool en);
 void set_do_not_disturb(bool en);
-uint8_t get_call_pending();
+uint8_t get_call_pending(void);
 void set_call_simulation_mode(bool en);
-uint8_t get_call_simulation_mode();
+uint8_t get_call_simulation_mode(void);
 void start_simulated_call(int usbfd);
-void *can_you_hear_me();
 void send_call_request_response(int usbfd, uint16_t transaction_id);
 uint8_t send_voice_call_status_event(int usbfd, uint16_t transaction_id,
                                      uint8_t call_direction,

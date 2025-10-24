@@ -46,7 +46,7 @@
  *      request while allowing the rest of the traffic to flow
  */
 
-#define MAX_TTS_TEXT_SIZE 160 // For now just like SMS
+#define MAX_TTS_TEXT_SIZE MAX_MESSAGE_SIZE // For now just like SMS
 struct message {
   char message[MAX_TTS_TEXT_SIZE]; // JUST TEXT
   int len;                         // TEXT SIZE
@@ -88,9 +88,9 @@ void set_do_not_disturb(bool en) {
     call_rt.do_not_disturb = 0;
   }
 }
-uint8_t get_call_simulation_mode() { return call_rt.call_simulation_mode; }
+uint8_t get_call_simulation_mode(void) { return call_rt.call_simulation_mode; }
 
-void reset_call_state() {
+void reset_call_state(void) {
   call_rt.is_call_pending = false;
   call_rt.call_simulation_mode = 0;
   call_rt.empty_message_loop = 0;
@@ -113,7 +113,7 @@ void set_pending_call_flag(bool en) {
   }
 }
 
-uint8_t get_call_pending() {
+uint8_t get_call_pending(void) {
   if (call_rt.is_call_pending) {
     logger(MSG_INFO, "%s: I need to call you!\n", __func__);
   }
@@ -382,7 +382,7 @@ void add_voice_message_to_queue(uint8_t *message, size_t len) {
   }
 }
 
-void *simulated_call_tts_handler() {
+static void *simulated_call_tts_handler(void) {
   char *buffer;
   int size;
   int num_read;
