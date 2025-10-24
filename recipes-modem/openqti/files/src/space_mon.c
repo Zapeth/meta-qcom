@@ -32,11 +32,10 @@ int get_available_space_persist_mb(void) {
 }
 
 int cleanup_storage(int storage_id, bool aggressive, char *exclude_file) {
-  char *path;
-  char tmpfile[512];
+  char path[16];
+  char tmpfile[sizeof(path)+NAME_MAX];
   DIR *dp;
   struct dirent *ep;
-  path = calloc(512, sizeof(char));
   logger(MSG_ERROR,
          "%s called, Storage ID %i, is_aggressive? %i, priority file: %s\n",
          __func__, storage_id, aggressive, exclude_file);
@@ -50,7 +49,6 @@ int cleanup_storage(int storage_id, bool aggressive, char *exclude_file) {
     break;
   default:
     logger(MSG_ERROR, "%s: Invalid storage selected for cleanup\n", __func__);
-    free(path);
     return -EINVAL;
   }
 
@@ -82,11 +80,10 @@ int cleanup_storage(int storage_id, bool aggressive, char *exclude_file) {
         }
       }
     }
+    closedir(dp);
   } else {
     logger(MSG_ERROR, "%s: Error opening directory %s\n", __func__, path);
   }
-  closedir(dp);
-  free(path);
 
   return 0;
 }

@@ -23,6 +23,9 @@
 #include <time.h>
 #include <unistd.h>
 
+// tocheck: why is this not defined via mdm_fs.h include??
+int handle_incoming_mdmfs_message(uint8_t *buf, size_t buf_len);
+
 struct {
   uint8_t is_initialized;
   uint8_t has_pending_message;
@@ -340,7 +343,8 @@ int qmi_ctl_get_svc_availability(void) {
   uint8_t *buff = malloc(sizeof(struct qmi_ctl_service_availability_request));
   struct qmi_ctl_service_availability_request *request = NULL;
 
-  request = (struct client_alloc_request *)buff;
+  //request = (struct client_alloc_request *)buff;
+  request = (struct qmi_ctl_service_availability_request *)buff;
   request->qmux.version = 0x01;
   request->qmux.packet_length = sizeof(struct qmi_ctl_service_availability_request) -1;
   request->qmux.service = 0x00;
@@ -357,7 +361,6 @@ int qmi_ctl_get_svc_availability(void) {
     return -ENOMEM;
   }
   logger(MSG_INFO, "%s: Message sent!\n", __func__);
-  memset(buff, 0, 1024);
   free(buff);
   return 0;
 }
@@ -367,7 +370,8 @@ int qmi_ctl_set_svc_availability_for_req(void) {
   uint8_t *buff = malloc(sizeof(struct qmi_ctl_set_service_availability));
   struct qmi_ctl_set_service_availability *request = NULL;
 
-  request = (struct client_alloc_request *)buff;
+  //request = (struct client_alloc_request *)buff;
+  request = (struct qmi_ctl_set_service_availability *)buff;
   request->qmux.version = 0x01;
   request->qmux.packet_length = sizeof(struct qmi_ctl_set_service_availability) -1;
   request->qmux.service = 0x00;
@@ -389,7 +393,6 @@ int qmi_ctl_set_svc_availability_for_req(void) {
     return -ENOMEM;
   }
   logger(MSG_INFO, "%s: Message sent!\n", __func__);
-  memset(buff, 0, 1024);
   free(buff);
   return 0;
 }
@@ -417,7 +420,6 @@ int allocate_qmi_client(uint8_t service) {
     free(buff);
     return -ENOMEM;
   }
-  memset(buff, 0, 1024);
   free(buff);
   return 0;
 }
@@ -607,12 +609,11 @@ int send_pending_internal_qmi_messages(void) {
  */
 int add_pending_message(uint8_t service, uint8_t *buf, size_t buf_len) {
   uint8_t retries = 25;
-  uint8_t *temporary_buffer = malloc(buf_len);
   if (service > QMI_SERVICES_LAST) {
     logger(MSG_ERROR, "%s: Invalid Service ID: %.2x\n", __func__);
-    free(temporary_buffer);
     return -EINVAL;
   }
+  uint8_t *temporary_buffer = malloc(buf_len);
   memcpy(temporary_buffer, buf, buf_len);
   while (internal_qmi_client.services[service].has_pending_message &&
          retries > 0) {

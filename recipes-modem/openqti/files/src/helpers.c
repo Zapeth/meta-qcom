@@ -11,6 +11,7 @@
 #include "openqti.h"
 #include "sms.h"
 #include "tracking.h"
+#include "config.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -230,12 +231,15 @@ void prepare_dtr_gpio(void) {
 uint8_t get_dtr_state(void) {
   int dtr, ret;
   char dtrval;
-  dtr = open(get_gpio_value_path(GPIO_DTR), O_RDONLY | O_NONBLOCK);
+  char *vp = get_gpio_value_path(GPIO_DTR);
+  dtr = open(vp, O_RDONLY | O_NONBLOCK);
   if (dtr < 0) {
     logger(MSG_WARN, "%s: DTR not available: %s \n", __func__,
-           get_gpio_value_path(GPIO_DTR));
+           vp);
+    free(vp);
     return 0;
   }
+  free(vp);
 
   lseek(dtr, 0, SEEK_SET);
   if (read(dtr, &dtrval, 1) < 0) {
@@ -258,22 +262,27 @@ uint8_t pulse_ring_in(void) {
   if (write_to(GPIO_EXPORT_PATH, GPIO_RING_IN, O_WRONLY) < 0) {
     logger(MSG_ERROR, "%s: Error exporting GPIO_RING_IN pin\n", __func__);
   }
-  if (write_to(get_gpio_dirpath(GPIO_RING_IN), GPIO_MODE_OUTPUT, O_RDWR) < 0) {
+  char *dirpath = get_gpio_dirpath(GPIO_RING_IN);
+  if (write_to(dirpath, GPIO_MODE_OUTPUT, O_RDWR) < 0) {
     logger(MSG_ERROR, "%s: Error set dir: GPIO_RING_IN pin\n", __func__);
   }
+  free(dirpath);
+
+  char *valuepath = get_gpio_value_path(GPIO_RING_IN);
   usleep(300);
   for (i = 0; i < 10; i++) {
     if (i % 2 == 0) {
-      if (write_to(get_gpio_value_path(GPIO_RING_IN), "1", O_RDWR) < 0) {
+      if (write_to(valuepath, "1", O_RDWR) < 0) {
         logger(MSG_ERROR, "%s: Error Writing to Ring in\n", __func__);
       }
     } else {
-      if (write_to(get_gpio_value_path(GPIO_RING_IN), "0", O_RDWR) < 0) {
+      if (write_to(valuepath, "0", O_RDWR) < 0) {
         logger(MSG_ERROR, "%s: Error Writing to Ring in\n", __func__);
       }
     }
     usleep(300);
   }
+  free(valuepath);
 
   usleep(300);
   if (write_to(GPIO_UNEXPORT_PATH, GPIO_RING_IN, O_WRONLY) < 0) {
@@ -343,6 +352,7 @@ void *power_key_event(void *) {
       }
     }
   }
+  close(fd);
   return NULL;
 }
 
@@ -442,6 +452,7 @@ int send_at_command(char *at_command, size_t cmdlen, char *response,
   if (ret < 0) {
     logger(MSG_ERROR, "%s: Failed to write to %s\n", __func__, SMD_SEC_AT);
     at_if_in_use = false;
+    close(fd);
     return -EIO;
   }
   tv.tv_sec = 1;

@@ -61,6 +61,7 @@ callaudio_stt_demo(char *filename) {
             free(config);
         speech_to_text.is_enabled = 0;
 
+        fclose(fh);
         return -1;
     }
     if ((decoder = ps_init(config)) == NULL) {
@@ -69,6 +70,7 @@ callaudio_stt_demo(char *filename) {
             free(config);
         speech_to_text.is_enabled = 0;
 
+        fclose(fh);
         return -1;
     }
 

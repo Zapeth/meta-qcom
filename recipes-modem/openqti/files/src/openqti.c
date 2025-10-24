@@ -92,7 +92,7 @@ int main(int argc, char **argv) {
   reset_dirty_reconnects();
   set_log_level(MSG_INFO); // By default, set log level to info
   print_banner();
-  while ((ret = getopt(argc, argv, "dulv?")) != -1)
+  while ((ret = getopt(argc, argv, "dulvh?")) != -1)
     switch (ret) {
     case 'd':
       fprintf(stdout, "Print logs to stdout\n");
@@ -111,12 +111,13 @@ int main(int argc, char **argv) {
       set_log_level(MSG_DEBUG);
       break;
 
+    case 'h':
     case '?':
       fprintf(stdout, "Options:\n");
       fprintf(stdout, " -u: Print available ADSP firmware services\n");
       fprintf(stdout, " -d: Send logs to stdout\n");
       fprintf(stdout, " -l: Set log level to debug\n");
-      fprintf(stdout, " -?: Show available options\n");
+      fprintf(stdout, " -h,-?: Show available options\n");
       fprintf(stdout, " -v: Show OpenQTI version\n");
       return 0;
 
@@ -235,48 +236,48 @@ int main(int argc, char **argv) {
 
   logger(MSG_INFO, "%s: Init: Create GPS runtime thread \n", __func__);
   if ((ret = pthread_create(&gps_proxy_thread, NULL, &gps_proxy, NULL))) {
-    logger(MSG_ERROR, "%s: Error creating GPS proxy thread\n", __func__);
+    logger(MSG_ERROR, "%s: Error creating GPS proxy thread (%d)\n", __func__, ret);
   }
 
   logger(MSG_INFO, "%s: Init: Create RMNET runtime thread \n", __func__);
   if ((ret = pthread_create(&rmnet_proxy_thread, NULL, &rmnet_proxy,
                             (void *)&rmnet_nodes))) {
-    logger(MSG_ERROR, "%s: Error creating RMNET proxy thread\n", __func__);
+    logger(MSG_ERROR, "%s: Error creating RMNET proxy thread (%d)\n", __func__, ret);
   }
 
   logger(MSG_INFO, "%s: Init: Create Time sync thread \n", __func__);
   if ((ret = pthread_create(&time_sync_thread, NULL, &time_sync, NULL))) {
-    logger(MSG_ERROR, "%s: Error creating time sync thread\n", __func__);
+    logger(MSG_ERROR, "%s: Error creating time sync thread (%d)\n", __func__, ret);
   }
 
   logger(MSG_INFO, "%s: Init: Create Power key monitoring thread \n", __func__);
   if ((ret = pthread_create(&pwrkey_thread, NULL, &power_key_event, NULL))) {
-    logger(MSG_ERROR, "%s: Error creating power key monitoring thread\n",
-           __func__);
+    logger(MSG_ERROR, "%s: Error creating power key monitoring thread (%d)\n",
+           __func__, ret);
   }
 
   logger(MSG_INFO, "%s: Init: Create Scheduler thread \n", __func__);
   if ((ret = pthread_create(&scheduler_thread, NULL, &start_scheduler_thread,
                             NULL))) {
-    logger(MSG_ERROR, "%s: Error creating scheduler thread\n", __func__);
+    logger(MSG_ERROR, "%s: Error creating scheduler thread (%d)\n", __func__, ret);
   }
   logger(MSG_INFO, "%s: Init: Create Thermal monitor thread \n", __func__);
   if ((ret = pthread_create(&thermal_thread, NULL, &thermal_monitoring_thread,
                             NULL))) {
-    logger(MSG_ERROR, "%s: Error creating thermal monitor thread\n", __func__);
+    logger(MSG_ERROR, "%s: Error creating thermal monitor thread (%d)\n", __func__, ret);
   }
 
   logger(MSG_INFO, "%s: Init: Create Internal QMI client thread \n", __func__);
   if ((ret = pthread_create(&qmi_client_thread, NULL, &init_internal_qmi_client,
                             NULL))) {
-    logger(MSG_ERROR, "%s: Error starting internal QMI client thread\n", __func__);
+    logger(MSG_ERROR, "%s: Error starting internal QMI client thread (%d)\n", __func__, ret);
   }
 
 
   logger(MSG_INFO, "%s: Init: Start QMI Service initialization thread\n", __func__);
   if ((ret = pthread_create(&qmi_services_thead, NULL, &start_service_initialization_thread,
                             NULL))) {
-    logger(MSG_ERROR, "%s: Error starting internal QMI client thread\n", __func__);
+    logger(MSG_ERROR, "%s: Error starting internal QMI client thread (%d)\n", __func__, ret);
   }
 
   logger(MSG_INFO, "%s: Switching to powersave mode\n", __func__);

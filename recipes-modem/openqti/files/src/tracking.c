@@ -17,7 +17,7 @@
 #define MAX_TRACKING_SERVICES 32
 
 struct {
-  struct service_pair services[MAX_TRACKING_SERVICES+1];
+  struct service_pair services[MAX_TRACKING_SERVICES];
   uint8_t last_active;
   uint32_t regtime;
   uint8_t host_side_managing_app;
@@ -70,7 +70,7 @@ int add_client(uint8_t service, uint8_t instance) {
 
 int remove_client(uint8_t service, uint8_t instance) {
   int i;
-  for (i = MAX_TRACKING_SERVICES; i >= 0; i--) {
+  for (i = MAX_TRACKING_SERVICES-1; i >= 0; i--) {
     if (client_tracking.services[i].service == service &&
         client_tracking.services[i].instance == instance) {
       client_tracking.services[i].service = 0;

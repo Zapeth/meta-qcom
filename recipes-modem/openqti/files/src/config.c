@@ -633,9 +633,9 @@ char *get_signal_tracking_mode_text(void) {
     return "Standalone/Learn";
   } else if (settings->signal_tracking_mode == 1) {
     return "Standalone/Strict";
-  } else if (settings->signal_tracking_notify_cell_change == 2) {
+  } else if (settings->signal_tracking_mode == 2) {
     return "OpenCellid/Learn";
-  } else if (settings->signal_tracking_notify_cell_change == 2) {
+  } else if (settings->signal_tracking_mode == 3) {
     return "OpenCellid/Strict";
   }
   return "unknown";

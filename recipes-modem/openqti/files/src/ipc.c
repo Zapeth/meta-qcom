@@ -83,13 +83,14 @@ int find_services(void) {
       (struct server_lookup_args *)calloc(2, sizeof(struct server_lookup_args));
   fprintf(stdout, "Service Instance Node    Port \t Name \n");
   fprintf(stdout, "--------------------------------------------\n");
-  for (k = 1; k <= 4097; k++) {
+  fd = socket(IPC_ROUTER, SOCK_DGRAM, 0);
+  if (fd < 0) {
+    fprintf(stdout, "Error opening socket\n");
+    free(lookup);
+    return -EINVAL;
+  }
+  for (k = 1; k <= 4097; k++) {//4096?
     name = false;
-    fd = socket(IPC_ROUTER, SOCK_DGRAM, 0);
-    if (fd < 0) {
-      fprintf(stdout, "Error opening socket\n");
-      return -EINVAL;
-    }
     lookup->port_name.service = k;
     lookup->port_name.instance = instance;
     lookup->num_entries_in_array = 1;
@@ -128,9 +129,9 @@ int find_services(void) {
         }
       }
     }
-    close(fd);
   }
 
+  close(fd);
   free(lookup);
   lookup = NULL;
   return 0;
@@ -183,7 +184,7 @@ int setup_ipc_security(void) {
   int fd;
   int i;
   int ret = 0;
-  const int ipc_categories = 511;
+  const int ipc_categories = 511;//512?
   struct irsc_rule *cur_rule;
   cur_rule = calloc(1, (sizeof(struct irsc_rule) + sizeof(uint32_t)));
   logger(MSG_DEBUG, "%s: Setting up MSM IPC Router security...\n", __func__);
@@ -231,6 +232,7 @@ int init_port_mapper_internal(void) {
                         0x1, IPC_ROUTER_DPM_ADDRTYPE); // open DPM service
   if (ret < 0) {
     logger(MSG_ERROR, "%s: Error opening IPC Socket!\n", __func__);
+    free(qmidev);
     free(dpmreq);
     return -EINVAL;
   }
@@ -242,6 +244,8 @@ int init_port_mapper_internal(void) {
   dpmfd = open(DPM_CTL, O_RDWR);
   if (dpmfd < 0) {
     logger(MSG_ERROR, "Error opening %s \n", DPM_CTL);
+    close(qmidev->fd);
+    free(qmidev);
     free(dpmreq);
     return -EINVAL;
   }
@@ -314,6 +318,7 @@ int init_port_mapper(void) {
                         0x1, IPC_ROUTER_DPM_ADDRTYPE); // open DPM service
   if (ret < 0) {
     logger(MSG_ERROR, "%s: Error opening IPC Socket!\n", __func__);
+    free(qmidev);
     free(dpmreq);
     return -EINVAL;
   }
@@ -325,6 +330,8 @@ int init_port_mapper(void) {
   dpmfd = open(DPM_CTL, O_RDWR);
   if (dpmfd < 0) {
     logger(MSG_ERROR, "Error opening %s \n", DPM_CTL);
+    close(qmidev->fd);
+    free(qmidev);
     free(dpmreq);
     return -EINVAL;
   }

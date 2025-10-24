@@ -161,6 +161,7 @@ int set_params(struct pcm *pcm, int path) {
   param_set_hw_refine(pcm, params);
   if (param_set_hw_params(pcm, params)) {
     logger(MSG_ERROR, "%s: cannot set hw params\n", __func__);
+    free(params);
     return -1;
   }
 
@@ -195,6 +196,7 @@ int set_params(struct pcm *pcm, int path) {
 
   if (param_set_sw_params(pcm, sparams)) {
     logger(MSG_ERROR, "%s: cannot set sw params", __func__);
+    free(sparams);
     return -1;
   }
   return 0;
@@ -282,7 +284,7 @@ int sync_ptr(struct pcm *pcm) {
 
 int pcm_prepare(struct pcm *pcm) {
   if (ioctl(pcm->fd, SNDRV_PCM_IOCTL_PREPARE)) {
-    logger(MSG_ERROR, "cannot prepare channel: errno =%d\n", -errno);
+    logger(MSG_ERROR, "cannot prepare channel: errno =%d\n", errno);
     return -errno;
   }
   pcm->running = 1;

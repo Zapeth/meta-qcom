@@ -6,7 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define RELEASE_VER "0.8.0"
+#define RELEASE_VER "0.9.0"
 
 #define MSG_DEBUG 0
 #define MSG_INFO 1

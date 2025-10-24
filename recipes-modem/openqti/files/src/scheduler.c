@@ -197,7 +197,7 @@ static void cleanup_tasks(void) {
 
 static int run_task(int taskID) {
   logger(MSG_INFO, "%s: Running task %i\n", __func__, taskID);
-  if (taskID < 0 || taskID > MAX_NUM_TASKS) {
+  if (taskID < 0 || taskID >= MAX_NUM_TASKS) {
     logger(MSG_ERROR, "%s: Invalid task\n", __func__);
     return -EINVAL;
   }

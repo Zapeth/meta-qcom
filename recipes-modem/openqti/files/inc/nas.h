@@ -230,7 +230,7 @@ struct lte_inter_freq_instance {
   uint8_t srxlev_high_threshold;
   uint8_t reselect_priority;
   uint8_t num_cells;
-  struct lte_cell_info lte_cell_info[0];
+  struct lte_cell_info lte_cell_info[];
 } __attribute__((packed));
 
 struct lte_gsm_cell_neighbour {
@@ -248,7 +248,7 @@ struct lte_gsm_neighbours {
   uint8_t low_prio_reselect_threshold;
   uint8_t ncc_mask;
   uint8_t num_cells;
-  struct lte_gsm_cell_neighbour lte_gsm_cell_neighbour[0];
+  struct lte_gsm_cell_neighbour lte_gsm_cell_neighbour[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_CELL_ID = 0x10,
@@ -343,7 +343,7 @@ struct lte_wcdma_neighbours {
   uint16_t low_prio_reselect_threshold;
   uint16_t high_priority_reselect_threshold;
   uint8_t num_cells;
-  struct wcdma_cells wcdma_cells[0];
+  struct wcdma_cells wcdma_cells[];
 } __attribute__((packed));
 
 struct nas_lac_lte_wcdma_neighbour_info {

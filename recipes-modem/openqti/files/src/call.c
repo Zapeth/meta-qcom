@@ -382,7 +382,7 @@ void add_voice_message_to_queue(uint8_t *message, size_t len) {
   }
 }
 
-static void *simulated_call_tts_handler(void) {
+static void *simulated_call_tts_handler(void *) {
   char *buffer;
   int size;
   int num_read;
@@ -477,9 +477,9 @@ static void *simulated_call_tts_handler(void) {
 
     if (!buffer) {
       logger(MSG_ERROR, "Unable to allocate %d bytes\n", size);
-      free(buffer);
-      buffer = NULL;
       speech_to_text_stay_running(0);
+      fclose(file);
+      pcm_close(pcm0);
       return NULL;
     }
 
@@ -659,7 +659,7 @@ uint8_t handle_voice_service_call_request(uint8_t source, void *bytes,
   }
   mask_phone_number(phone_number, log_phone_number, phone_num_size);
 
-  if (phone_num_size > 0 && memcmp(phone_number, our_phone, 12) == 0) {
+  if (phone_num_size > 0 && memcmp(phone_number, our_phone, sizeof(our_phone)) == 0) {
     logger(MSG_INFO, "%s: This call is for me: %s\n", __func__,
            log_phone_number);
     if (!get_call_simulation_mode()) {

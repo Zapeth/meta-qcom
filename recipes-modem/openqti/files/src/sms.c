@@ -754,6 +754,7 @@ int decode_phone_number(uint8_t *buffer, int len, char *out) {
     }
     i++;
   }
+  // TODO: check len<sizeof(output)?
   output[len] = '\0';
   if (is_international) {
     snprintf(out, 128, "+%s", output);
@@ -1174,7 +1175,7 @@ int build_and_send_raw_message(int fd, uint32_t message_id) {
  *  This func does the entire transaction
  */
 int handle_message_state(int fd, uint32_t message_id) {
-  if (message_id > QUEUE_SIZE) {
+  if (message_id >= QUEUE_SIZE) {
     logger(MSG_ERROR, "%s: Attempting to read invalid message ID: %i\n",
            __func__, message_id);
     return 0;
@@ -1815,6 +1816,7 @@ int request_message_delete(int adspfd, uint8_t instance_id,
   ret = write(adspfd, request, sizeof(struct sms_delete_request));
   if (!ret) {
     logger(MSG_ERROR, "%s: Error sending request (ret %i)\n", __func__, ret);
+    free(request);
     return -EINVAL;
   }
   logger(MSG_INFO, "Request sent (%i bytes)\n", ret);
@@ -1831,6 +1833,7 @@ int request_message_delete(int adspfd, uint8_t instance_id,
     } else {
       logger(MSG_ERROR, "%s: Didn't get message %u (empty read)\n", __func__,
              message_id);
+      free(request);
       return -EINVAL;
     }
   } else {
@@ -1839,6 +1842,7 @@ int request_message_delete(int adspfd, uint8_t instance_id,
         "**** %s: Couldn't delete message %u (req failed, no answer from the "
         "baseband)\n",
         __func__, message_id);
+    free(request);
     return -EINVAL;
   }
   free(request);
@@ -1893,6 +1897,7 @@ int request_read_adsp_message(int adspfd, uint8_t instance_id,
   ret = write(adspfd, request, sizeof(struct sms_get_message_by_id));
   if (!ret) {
     logger(MSG_ERROR, "%s: Error sending request (ret %i)\n", __func__, ret);
+    free(request);
     return -EINVAL;
   }
   logger(MSG_INFO, "Request sent (%i bytes)\n", ret);
@@ -1909,6 +1914,7 @@ int request_read_adsp_message(int adspfd, uint8_t instance_id,
     } else {
       logger(MSG_ERROR, "%s: Didn't get message %u (empty read)\n", __func__,
              message_id);
+      free(request);
       return -EINVAL;
     }
   } else {
@@ -1916,6 +1922,7 @@ int request_read_adsp_message(int adspfd, uint8_t instance_id,
            "%s: Couldn't get message %u (req failed, no answer from the "
            "baseband)\n",
            __func__, message_id);
+    free(request);
     return -EINVAL;
   }
   free(request);
@@ -1930,8 +1937,6 @@ int request_read_adsp_message(int adspfd, uint8_t instance_id,
 int retrieve_and_delete(int adspfd, int usbfd) {
   struct sms_list_all_resp *pkt;
   uint16_t transaction_id = 1;
-  struct sms_get_message_by_id *thismsg =
-      calloc(1, sizeof(struct sms_get_message_by_id));
   logger(MSG_INFO, " *** %s start *** \n", __func__);
   logger(MSG_WARN,
          "This function is in testing stage. Enabling debug mode now\n");
@@ -1968,7 +1973,6 @@ int retrieve_and_delete(int adspfd, int usbfd) {
   sms_runtime.stuck_message_data_pending = false;
   logger(MSG_INFO, "%s finished, disabling debug mode\n", __func__);
   set_log_level(MSG_INFO);
-  free(thismsg);
   return 0;
 }
 /*

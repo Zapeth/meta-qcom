@@ -120,6 +120,7 @@ void *thermal_monitoring_thread(void *) {
       round = 0;
     }
   }
+  free(reply);
 
   return 0;
 }

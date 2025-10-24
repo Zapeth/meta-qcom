@@ -598,6 +598,7 @@ void cmd_dump_signal_report(void) {
       snprintf((char *)reply + strsz, MAX_MESSAGE_SIZE - strsz, "Verified? %s",
                report.opencellid_verified == 1 ? "Yes" : "No");
   add_message_to_queue(reply, strsz);
+  free(reply);
 }
 
 void *cmd_delayed_shutdown(void *) {
@@ -1669,7 +1670,7 @@ void cmd_thank_you(void) {
   fp = fopen("/usr/share/thank_you/thankyou.txt", "r");
   if (fp != NULL) {
     size_t len = 0;
-    char *line;
+    char *line = NULL;
     memset(reply, 0, MAX_MESSAGE_SIZE);
     strsz = 0;
     uint16_t i = 0;
