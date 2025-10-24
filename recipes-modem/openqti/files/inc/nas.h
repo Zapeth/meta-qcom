@@ -230,7 +230,7 @@ struct lte_inter_freq_instance {
   uint8_t srxlev_high_threshold;
   uint8_t reselect_priority;
   uint8_t num_cells;
-  struct lte_cell_info lte_cell_info[];
+  struct lte_cell_info *lte_cell_info;
 } __attribute__((packed));
 
 struct lte_gsm_cell_neighbour {
@@ -248,7 +248,7 @@ struct lte_gsm_neighbours {
   uint8_t low_prio_reselect_threshold;
   uint8_t ncc_mask;
   uint8_t num_cells;
-  struct lte_gsm_cell_neighbour lte_gsm_cell_neighbour[];
+  struct lte_gsm_cell_neighbour *lte_gsm_cell_neighbour;
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_CELL_ID = 0x10,
@@ -263,7 +263,7 @@ struct cell_id {
   uint32_t timing_advance;
   uint16_t rx_level;
   uint8_t nmr_instance; // num of elems below
-  struct nmr_cell_data nmr_data[0];
+  struct nmr_cell_data nmr_data[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_UMTS_CELL_INFO = 0x11,
@@ -278,7 +278,7 @@ struct nas_lac_umts_cell_info {
   int16_t rscp;
   int16_t ecio;
   uint8_t instances; // num of elems below?
-  struct umts_monitored_cells monitored_cells[0];
+  struct umts_monitored_cells monitored_cells[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_CDMA_CELL_INFO = 0x12,
@@ -308,7 +308,7 @@ struct nas_lac_lte_intra_cell_info {
   uint8_t serving_cell_lower_threshold;
   uint8_t intra_search_threshold;
   uint8_t num_of_cells;
-  struct lte_cell_info lte_cell_info[0];
+  struct lte_cell_info lte_cell_info[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_LTE_INTER_INFO = 0x14,
@@ -317,7 +317,7 @@ struct nas_lac_lte_inter_cell_info {
   uint16_t len;
   uint8_t is_idle;
   uint8_t num_instances;
-  struct lte_inter_freq_instance lte_inter_freq_instance[0];
+  struct lte_inter_freq_instance lte_inter_freq_instance[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_LTE_INFO_NEIGHBOUR_GSM 0x15
@@ -326,7 +326,7 @@ struct nas_lac_lte_gsm_neighbour_info {
   uint16_t len;
   uint8_t is_idle;
   uint8_t num_instances;
-  struct lte_gsm_neighbours lte_gsm_neighbours[0];
+  struct lte_gsm_neighbours lte_gsm_neighbours[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_LTE_INFO_NEIGHBOUR_WCDMA = 0x16,
@@ -343,7 +343,7 @@ struct lte_wcdma_neighbours {
   uint16_t low_prio_reselect_threshold;
   uint16_t high_priority_reselect_threshold;
   uint8_t num_cells;
-  struct wcdma_cells wcdma_cells[];
+  struct wcdma_cells *wcdma_cells;
 } __attribute__((packed));
 
 struct nas_lac_lte_wcdma_neighbour_info {
@@ -351,7 +351,7 @@ struct nas_lac_lte_wcdma_neighbour_info {
   uint16_t len;
   uint8_t is_idle;
   uint8_t num_instances;
-  struct lte_wcdma_neighbours lte_wcdma_neighbours[0];
+  struct lte_wcdma_neighbours lte_wcdma_neighbours[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_UMTS_CELL_ID = 0x17,
@@ -376,7 +376,7 @@ struct nas_lac_wcdma_lte_neighbour_info {
   uint16_t len;
   uint32_t rrc_state;
   uint8_t num_cells;
-  struct wcdma_lte_neighbour wcdma_lte_neighbour[0];
+  struct wcdma_lte_neighbour wcdma_lte_neighbour[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_GSM_CELL_INFO_EXTENDED = 0x1b,
@@ -415,7 +415,7 @@ struct nas_lac_extended_geran_info {
   uint32_t timing_advance;
   uint16_t rx_level;
   uint8_t num_instances;
-  struct nmr_cell_data nmr_cell_data[0];
+  struct nmr_cell_data nmr_cell_data[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_UMTS_EXTENDED_INFO = 0x22,//
@@ -443,7 +443,7 @@ struct nas_lac_umts_extended_info {
   int16_t squal;
   int16_t srx_level;
   uint8_t num_instances;
-  struct umts_monitored_cell_extended_info umts_monitored_cell_extended_info[0];
+  struct umts_monitored_cell_extended_info umts_monitored_cell_extended_info[];
 } __attribute__((packed));
 
 // NAS_CELL_LAC_INFO_SCELL_GERAN_CONF = 0x24,
@@ -489,14 +489,14 @@ struct nas_lac_wcdma_extended_lte_neighbour_info_earfcn {
   uint8_t id;
   uint16_t len;
   uint8_t num_instances;
-  uint32_t earfcn[0];
+  uint32_t earfcn[];
 } __attribute__((packed));
 /* Info structures */
 struct carrier_name_string {
   uint8_t id; // 0x10 in msgid NAS_OPERATOR_NAME
   uint16_t len;
   uint16_t instance;
-  uint8_t *operator_name[0];
+  uint8_t *operator_name[];
 } __attribute__((packed));
 
 struct carrier_mcc_mnc {
@@ -533,7 +533,7 @@ struct nas_serving_system_state {
   uint8_t ps_attached;         // 00 unknown, 01 attached, 02 detached
   uint8_t radio_access;        // 00 unknown, 01 3gpp2, 02 3gpp
   uint8_t
-      *connected_interfaces[0]; // 00 no interface (no service), 1 CDMA, 2 EVDO,
+      *connected_interfaces[];  // 00 no interface (no service), 1 CDMA, 2 EVDO,
                                 // 3 AMPS, 4 GSM, 5 UMTS, 6-7 unknown, 8 LTE
 } __attribute__((packed));
 

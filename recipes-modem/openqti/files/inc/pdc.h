@@ -97,7 +97,7 @@ struct pdc_setting_type { //PDC_CONFIG_HW
 struct pdc_config_item_header {
     uint32_t config_type; // PDC_CONFIG_*
     uint8_t config_id_size; 
-    uint8_t config_id[0];
+    uint8_t config_id[];
 } __attribute__((packed));
 
 struct pdc_config_list {

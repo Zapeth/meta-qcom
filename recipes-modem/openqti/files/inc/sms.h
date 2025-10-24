@@ -584,7 +584,7 @@ struct sms_list_all_resp {
   struct qmi_packet qmipkt;
   struct qmi_generic_result_ind indication;
   struct sms_list_all_message_info info;
-  struct sms_list_all_message_data data[0];
+  struct sms_list_all_message_data data[];
 } __attribute__((packed));
 
 /* READ MSG req*/
@@ -615,7 +615,7 @@ struct raw_sms {
 
   uint8_t type_id; // 0x01
   uint16_t len;
-  uint8_t data[0];
+  uint8_t data[];
 } __attribute__((packed));
 
 /* Delete request */
@@ -680,7 +680,7 @@ struct raw_message {
     uint8_t storage_type; // 0x00 || 0x01 
     uint8_t message_format; // 0x00 CDMA || 0x06 GW
     uint16_t raw_message_len;
-    uint8_t data[0];
+    uint8_t *data;
 } __attribute__((packed));
 
 struct incoming_message {

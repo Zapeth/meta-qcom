@@ -365,7 +365,7 @@ struct qmi_generic_result_ind {
 struct qmi_generic_uch_arr {
   uint8_t id;
   uint16_t len;
-  uint8_t *data[0];
+  uint8_t *data[];
 } __attribute__((packed));
 
 
@@ -425,7 +425,7 @@ enum {
 struct empty_tlv {
   uint8_t id;
   uint16_t len;
-  uint8_t data[0];
+  uint8_t data[];
 } __attribute__((packed));
 
 struct tlv_position {

@@ -172,7 +172,7 @@ enum {
 struct apn_config {
   uint8_t type; // 0x14
   uint16_t len; // sizeof
-  char apn[0];  // Null to get default, name
+  char *apn;    // Null to get default, name
 } __attribute__((packed));
 
 struct apn_type {
@@ -240,13 +240,13 @@ struct wds_auth_pref {
 struct wds_auth_username { // 0x17
   uint8_t type;
   uint16_t len;
-  char username[0];
+  char username[];
 } __attribute__((packed));
 
 struct wds_auth_password { // 0x18
   uint8_t type;
   uint16_t len;
-  char password[0];
+  char password[];
 } __attribute__((packed));
 
 struct wds_start_network {

@@ -181,14 +181,14 @@ enum {
 struct dms_firmware_rel_string {
     uint32_t section;
     uint8_t version_length;
-    uint8_t *fw_version[0];
+    uint8_t *fw_version[];
 } __attribute__((packed));
 
 struct dms_fw_version_strings_info {
     uint8_t id;
     uint16_t len;
     uint8_t version_count;
- //   struct dms_firmware_rel_string *dms_firmware_rel_string[0];
+ //   struct dms_firmware_rel_string *dms_firmware_rel_string[];
 } __attribute__((packed));
 
 /*
@@ -205,7 +205,7 @@ struct dms_event_pin_status_info {
     uint8_t pin_state;
     uint8_t pin_retries_left;
     uint8_t puk_retries_left;
- //   struct dms_firmware_rel_string *dms_firmware_rel_string[0];
+ //   struct dms_firmware_rel_string *dms_firmware_rel_string[];
 } __attribute__((packed));
 
 /* Event Reporting stuff */

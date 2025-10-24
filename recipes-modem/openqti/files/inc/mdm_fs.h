@@ -35,7 +35,7 @@ static const struct {
 struct modemfs_path {
   uint8_t id; // 0x01
   uint16_t len; // variable
-  uint8_t path[0]; // Path to file
+  uint8_t path[]; // Path to file
 } __attribute__((packed));
 
 struct modemfs_readsz { //PDC_CONFIG_HW

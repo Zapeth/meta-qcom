@@ -62,7 +62,7 @@ struct irsc_rule {
   uint32_t service;
   uint32_t instance;
   unsigned dummy;
-  gid_t group_id[0];
+  gid_t group_id[];
 };
 
 // QMI Service names
@@ -240,7 +240,7 @@ struct server_lookup_args {
   int num_entries_in_array;
   int num_entries_found;
   uint32_t lookup_mask;
-  struct msm_ipc_server_info srv_info[0];
+  struct msm_ipc_server_info srv_info[];
 };
 
 struct service_pair {

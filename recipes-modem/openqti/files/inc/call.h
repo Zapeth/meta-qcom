@@ -120,13 +120,13 @@ struct remote_party_data {
   uint8_t call_id;
   uint8_t presentation_mode;
   uint8_t len;
-  uint8_t phone[0];
+  uint8_t *phone;
 } __attribute__((packed));
 
 struct remote_party {
   uint8_t tlvid;
   uint16_t length;
-  struct remote_party_data remote_party_numbers[0];
+  struct remote_party_data remote_party_numbers[];
 } __attribute__((packed));
 
 struct unknown_indication2 {
